@@ -283,13 +283,14 @@ async function handleRazorpayWebhook(req, res) {
 
 async function applyPaymentEvent(client, { eventType, paymentId, eventId }) {
   if (!paymentId) {
+    const err = Object.assign(new Error('Missing paymentId for payment event'), {
+      code: 'MISSING_PAYMENT_ID',
+      status: 400,
+    });
     logger.warn({ eventId, eventType }, '[webhook-processor] Missing paymentId for payment event');
-    return;
+    throw err;
   }
 
-  // ── SECURITY FIX C-1: Row-level locking prevents concurrent updates ────────────
-  // Acquire an advisory lock on this payment to prevent simultaneous state transitions
-  // from multiple webhook events. Lock is scoped to transaction + connection.
   const lockResult = await client.query(
     `SELECT id FROM payments
       WHERE razorpay_payment_id = $1
@@ -298,8 +299,12 @@ async function applyPaymentEvent(client, { eventType, paymentId, eventId }) {
   );
 
   if (lockResult.rows.length === 0) {
-    logger.warn({ eventId, eventType, paymentId }, '[webhook-processor] Payment not found for webhook event');
-    return;
+    const err = Object.assign(new Error('Payment dependency missing for webhook event'), {
+      code: 'PAYMENT_NOT_FOUND',
+      status: 409,
+    });
+    logger.warn({ eventId, eventType, paymentId }, '[webhook-processor] Payment not found for payment event — retryable');
+    throw err;
   }
 
   if (eventType === 'payment.captured' || eventType === 'payment.authorized') {
@@ -340,26 +345,39 @@ async function applyPaymentEvent(client, { eventType, paymentId, eventId }) {
 
 async function applyRefundEvent(client, { eventType, payload, refundId, eventId }) {
   if (!refundId) {
+    const err = Object.assign(new Error('Missing refundId for refund event'), {
+      code: 'MISSING_REFUND_ID',
+      status: 400,
+    });
     logger.warn({ eventId, eventType }, '[webhook-processor] Missing refundId for refund event');
-    return;
+    throw err;
   }
 
   const paymentId = payload?.payload?.payment?.entity?.id || null;
 
-  // ── SECURITY FIX C-1: Row-level locking prevents concurrent refund updates ─────
-  // Acquire lock on payment before updating refund status
-  if (paymentId) {
-    const lockResult = await client.query(
-      `SELECT id FROM payments
-        WHERE razorpay_payment_id = $1
-        FOR UPDATE`,
-      [paymentId]
-    );
+  if (!paymentId) {
+    const err = Object.assign(new Error('Missing payment dependency for refund event'), {
+      code: 'PAYMENT_DEPENDENCY_MISSING',
+      status: 409,
+    });
+    logger.warn({ eventId, eventType, refundId }, '[webhook-processor] Refund event missing payment dependency — retryable');
+    throw err;
+  }
 
-    if (lockResult.rows.length === 0) {
-      logger.warn({ eventId, eventType, refundId, paymentId }, '[webhook-processor] Payment not found for refund event');
-      return;
-    }
+  const lockResult = await client.query(
+    `SELECT id FROM payments
+      WHERE razorpay_payment_id = $1
+      FOR UPDATE`,
+    [paymentId]
+  );
+
+  if (lockResult.rows.length === 0) {
+    const err = Object.assign(new Error('Payment dependency missing for refund event'), {
+      code: 'PAYMENT_NOT_FOUND',
+      status: 409,
+    });
+    logger.warn({ eventId, eventType, refundId, paymentId }, '[webhook-processor] Payment not found for refund event — retryable');
+    throw err;
   }
 
   if (eventType === 'refund.processed' || eventType === 'refund.paid') {

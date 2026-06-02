@@ -42,9 +42,7 @@ const connection = redisQueue;
 //   Attempt 4 fails → wait 2m  → attempt 5
 //   Attempt 5 fails → DLQ
 const PHASE2A_BACKOFF = {
-  type: 'custom',
-  // 'custom' uses the backoffStrategies registered in each Worker instance.
-  // If not registered, falls back to exponential with the initial delay.
+  type: 'exponential',
   delay: 1_000,  // base delay (1s)
 };
 

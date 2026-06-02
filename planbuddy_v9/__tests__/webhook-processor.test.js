@@ -11,6 +11,7 @@ const { applyPaymentEvent } = require('../controllers/razorpayWebhookController'
 const client = { query: jest.fn() };
 
 db.transaction = jest.fn(async (cb) => cb(client));
+db.query = jest.fn(async (text, params) => client.query(text, params));
 db.end = jest.fn(async () => {});
 
 const worker = require('../workers/webhook-processor.worker');
@@ -21,6 +22,9 @@ describe('webhook-processor worker', () => {
     client.query.mockImplementation((text, params) => {
       if (typeof text === 'string' && text.includes('INSERT INTO webhook_event_execution_log')) {
         return Promise.resolve({ rowCount: 1, rows: [{ provider_event_id: params[0] }] });
+      }
+      if (typeof text === 'string' && text.includes('SELECT status') && text.includes('FOR UPDATE')) {
+        return Promise.resolve({ rowCount: 1, rows: [{ status: 'pending' }] });
       }
       if (typeof text === 'string' && text.includes('UPDATE webhook_event_execution_log')) {
         return Promise.resolve({ rowCount: 1 });

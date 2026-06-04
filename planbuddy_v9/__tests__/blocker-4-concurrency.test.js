@@ -127,18 +127,18 @@ async function simulateWebhookExecution(razorpayPaymentId, webhookEventId, provi
         throw new Error('Payment not found');
       }
 
-      // Update payment status
-      const updateResult = await client.query(
-        `UPDATE payments SET status = 'captured', updated_at = NOW()
-         WHERE razorpay_payment_id = $1 AND status = 'created'`,
-        [razorpayPaymentId]
-      );
-
-      // Simulate booking confirmation
+      // Simulate booking confirmation FIRST (to satisfy invariant before payment update)
       await client.query(
         `UPDATE bookings SET payment_status = 'paid', status = 'confirmed', updated_at = NOW()
          WHERE id = (SELECT booking_id FROM payments WHERE razorpay_payment_id = $1)
          AND status = 'pending'`,
+        [razorpayPaymentId]
+      );
+
+      // Update payment status (now booking is 'paid', invariant satisfied)
+      const updateResult = await client.query(
+        `UPDATE payments SET status = 'captured', updated_at = NOW()
+         WHERE razorpay_payment_id = $1 AND status = 'created'`,
         [razorpayPaymentId]
       );
 

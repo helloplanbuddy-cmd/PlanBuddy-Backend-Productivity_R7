@@ -309,20 +309,20 @@ async function applyPaymentEvent(client, { eventType, paymentId, eventId }) {
 
   if (eventType === 'payment.captured' || eventType === 'payment.authorized') {
     await client.query(
-      `UPDATE payments
-         SET status = 'captured', updated_at = NOW()
-       WHERE razorpay_payment_id = $1
-         AND status = 'created'`,
-      [paymentId]
-    );
-
-    await client.query(
       `UPDATE bookings
          SET payment_status = 'paid', status = 'confirmed', updated_at = NOW()
        WHERE id = (
          SELECT booking_id FROM payments WHERE razorpay_payment_id = $1
        )
          AND status = 'pending'`,
+      [paymentId]
+    );
+
+    await client.query(
+      `UPDATE payments
+         SET status = 'captured', updated_at = NOW()
+       WHERE razorpay_payment_id = $1
+         AND status = 'created'`,
       [paymentId]
     );
 

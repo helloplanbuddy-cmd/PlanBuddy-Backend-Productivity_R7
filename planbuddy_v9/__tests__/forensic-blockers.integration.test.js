@@ -34,8 +34,8 @@ describe('FORENSIC BLOCKER INTEGRATION TESTS', () => {
       await testDb.query('DELETE FROM refunds');
       await testDb.query('DELETE FROM payments');
       await testDb.query('DELETE FROM bookings');
+      await testDb.query('DELETE FROM trips');
       await testDb.query('DELETE FROM users');
-      await testDb.query('DELETE FROM slots');
     } catch (err) {
       logger.error('Cleanup error:', err.message);
     }
@@ -53,8 +53,8 @@ describe('FORENSIC BLOCKER INTEGRATION TESTS', () => {
       await testDb.query('DELETE FROM refunds');
       await testDb.query('DELETE FROM payments');
       await testDb.query('DELETE FROM bookings');
+      await testDb.query('DELETE FROM trips');
       await testDb.query('DELETE FROM users');
-      await testDb.query('DELETE FROM slots');
     } catch (err) {
       logger.error('Cleanup error:', err.message);
     }
@@ -84,33 +84,39 @@ describe('FORENSIC BLOCKER INTEGRATION TESTS', () => {
        */
 
       // Setup: Create test data
-      const userId = 'test-user-' + Date.now();
-      const slotId = 'slot-' + Date.now();
+      const userId = crypto.randomUUID();
+      const agencyId = crypto.randomUUID();
+      const tripId = crypto.randomUUID();
       const paymentId = 'pay_' + crypto.randomBytes(8).toString('hex');
       const providerEventId = 'evt_' + crypto.randomBytes(8).toString('hex');
 
-      // Insert user and slot
+      // Insert user, agency, and trip
       await testDb.query(
-        'INSERT INTO users (id, email, created_at, updated_at) VALUES ($1, $2, NOW(), NOW())',
-        [userId, `${userId}@test.com`]
+        'INSERT INTO users (id, email, password_hash, name, role, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, NOW(), NOW())',
+        [userId, `${userId}@test.com`, 'test-password-hash', 'Test User', 'user']
       );
 
       await testDb.query(
-        'INSERT INTO slots (id, date, time_start, time_end, created_at, updated_at) VALUES ($1, $2, $3, $4, NOW(), NOW())',
-        [slotId, '2026-06-10', '09:00', '10:00']
+        'INSERT INTO users (id, email, password_hash, name, role, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, NOW(), NOW())',
+        [agencyId, `${agencyId}@agency.test`, 'test-password-hash', 'Test Agency', 'agency']
+      );
+
+      await testDb.query(
+        'INSERT INTO trips (id, agency_id, title, description, location, price, max_group_size) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [tripId, agencyId, 'Test Trip', 'Integration test trip', 'Test City', 1000.0, 10]
       );
 
       // Insert booking
       const { rows: bookingRows } = await testDb.query(
-        'INSERT INTO bookings (user_id, slot_id, status, created_at, updated_at) VALUES ($1, $2, $3, NOW(), NOW()) RETURNING id',
-        [userId, slotId, 'pending']
+        'INSERT INTO bookings (user_id, agency_id, trip_id, group_size, total_amount, final_amount, travel_date, status, payment_status, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NOW()) RETURNING id',
+        [userId, agencyId, tripId, 1, 1000.0, 1000.0, '2026-06-10', 'pending', 'unpaid']
       );
       const bookingId = bookingRows[0].id;
 
       // Insert payment
       await testDb.query(
-        'INSERT INTO payments (razorpay_payment_id, booking_id, amount_paise, status, created_at, updated_at) VALUES ($1, $2, $3, $4, NOW(), NOW())',
-        [paymentId, bookingId, 100000, 'created']
+        'INSERT INTO payments (user_id, booking_id, razorpay_payment_id, amount, status, created_at, updated_at) VALUES ($1, $2, $3, $4, $5, NOW(), NOW())',
+        [userId, bookingId, paymentId, 100000, 'created']
       );
 
       // Insert webhook event
@@ -149,16 +155,16 @@ describe('FORENSIC BLOCKER INTEGRATION TESTS', () => {
             ['in_progress', providerEventId]
           );
 
-          // Update payment
-          await client.query(
-            'UPDATE payments SET status = $1, updated_at = NOW() WHERE razorpay_payment_id = $2',
-            ['captured', paymentId]
-          );
-
-          // Update booking
+          // Update booking first to satisfy the payment capture invariant.
           await client.query(
             'UPDATE bookings SET payment_status = $1, status = $2, updated_at = NOW() WHERE id = $3',
             ['paid', 'confirmed', bookingId]
+          );
+
+          // Update payment after booking state is consistent.
+          await client.query(
+            'UPDATE payments SET status = $1, updated_at = NOW() WHERE razorpay_payment_id = $2',
+            ['captured', paymentId]
           );
 
           // Mark execution succeeded
@@ -241,13 +247,13 @@ describe('FORENSIC BLOCKER INTEGRATION TESTS', () => {
           );
 
           await client.query(
-            'UPDATE payments SET status = $1, updated_at = NOW() WHERE razorpay_payment_id = $2 AND status = $3',
-            ['captured', paymentId, 'created']
+            'UPDATE bookings SET payment_status = $1, status = $2, updated_at = NOW() WHERE id = $3 AND status = $4',
+            ['paid', 'confirmed', bookingId, 'pending']
           );
 
           await client.query(
-            'UPDATE bookings SET payment_status = $1, status = $2, updated_at = NOW() WHERE id = $3 AND status = $4',
-            ['paid', 'confirmed', bookingId, 'pending']
+            'UPDATE payments SET status = $1, updated_at = NOW() WHERE razorpay_payment_id = $2 AND status = $3',
+            ['captured', paymentId, 'created']
           );
 
           await client.query(

@@ -121,7 +121,7 @@ describe('BLOCKER-1-A: Crash-window recovery (single mutation)', () => {
       [webhookId]
     );
 
-    const leaseVersion = claimResult.rows[0].lease_version;
+    const leaseVersion = Number(claimResult.rows[0].lease_version);
     expect(leaseVersion).toBe(1);
 
     // STEP 3: Simulate business mutation (payment.captured → update payment status to 'captured')
@@ -132,6 +132,12 @@ describe('BLOCKER-1-A: Crash-window recovery (single mutation)', () => {
     expect(paymentUpdateBefore.rows[0].status).toBe('created');
 
     // STEP 4: Apply the event (would normally be inside transaction)
+    await db.query(
+      `UPDATE bookings SET payment_status = 'paid', updated_at = NOW()
+       WHERE id = $1 AND payment_status != 'paid'`,
+      [bookingId]
+    );
+
     await db.query(
       `UPDATE payments SET status = 'captured', updated_at = NOW()
        WHERE razorpay_payment_id = $1 AND status = 'created'`,
@@ -316,6 +322,12 @@ describe('BLOCKER-1-B: Deduplication under load (100 duplicates)', () => {
       if (shouldApplyMutation) {
         // Apply mutation
         await db.query(
+          `UPDATE bookings SET payment_status = 'paid', updated_at = NOW()
+           WHERE id = $1 AND payment_status != 'paid'`,
+          [bookingId]
+        );
+
+        await db.query(
           `UPDATE payments SET status = 'captured', updated_at = NOW()
            WHERE razorpay_payment_id = $1 AND status = 'created'`,
           [razorpayPaymentId]
@@ -419,6 +431,12 @@ describe('BLOCKER-1-C: Mid-transaction crash safety', () => {
 
       // Apply mutation
       await db.query(
+        `UPDATE bookings SET payment_status = 'paid', updated_at = NOW()
+         WHERE id = $1 AND payment_status != 'paid'`,
+        [bookingId]
+      );
+
+      await db.query(
         `UPDATE payments SET status = 'captured', updated_at = NOW()
          WHERE razorpay_payment_id = $1 AND status = 'created'`,
         [razorpayPaymentId]
@@ -473,6 +491,12 @@ describe('BLOCKER-1-C: Mid-transaction crash safety', () => {
         `UPDATE webhook_event_execution_log SET status = 'in_progress', updated_at = NOW()
          WHERE provider_event_id = $1`,
         [providerEventId]
+      );
+
+      await db.query(
+        `UPDATE bookings SET payment_status = 'paid', updated_at = NOW()
+         WHERE id = $1 AND payment_status != 'paid'`,
+        [bookingId]
       );
 
       await db.query(

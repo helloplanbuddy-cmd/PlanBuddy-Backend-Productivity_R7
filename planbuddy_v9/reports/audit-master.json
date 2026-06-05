@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-05-24T16:55:40.591Z",
+  "generatedAt": "2026-06-04T18:40:42.676Z",
   "stage0": {
     "routes": [
       {
@@ -17,6 +17,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -60,6 +61,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -121,6 +128,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -164,6 +172,477 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "json"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "urlencoded"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "backpressureMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const start = Date.now("
+            ]
+          },
+          {
+            "path": "/",
+            "middleware": [
+              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "errorHandler"
+            ]
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/register",
+        "stack": [
+          {
+            "name": "auth"
+          },
+          {
+            "name": "<anonymous>"
+          },
+          {
+            "name": "<anonymous>"
+          }
+        ],
+        "inheritedMiddleware": [
+          "middleware",
+          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`",
+          "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'",
+          "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
+          "traceIdMiddleware",
+          "cors",
+          "csrfProtection",
+          "json",
+          "urlencoded",
+          "backpressureMiddleware",
+          "(req, res, next) => {\r\n  const start = Date.now(",
+          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }",
+          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }",
+          "errorHandler"
+        ],
+        "mountHits": [
+          {
+            "path": "",
+            "middleware": [
+              "middleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "traceIdMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "json"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "urlencoded"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "backpressureMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const start = Date.now("
+            ]
+          },
+          {
+            "path": "/",
+            "middleware": [
+              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "errorHandler"
+            ]
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/login",
+        "stack": [
+          {
+            "name": "auth"
+          },
+          {
+            "name": "<anonymous>"
+          },
+          {
+            "name": "<anonymous>"
+          }
+        ],
+        "inheritedMiddleware": [
+          "middleware",
+          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`",
+          "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'",
+          "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
+          "traceIdMiddleware",
+          "cors",
+          "csrfProtection",
+          "json",
+          "urlencoded",
+          "backpressureMiddleware",
+          "(req, res, next) => {\r\n  const start = Date.now(",
+          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }",
+          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }",
+          "errorHandler"
+        ],
+        "mountHits": [
+          {
+            "path": "",
+            "middleware": [
+              "middleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "traceIdMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "json"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "urlencoded"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "backpressureMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const start = Date.now("
+            ]
+          },
+          {
+            "path": "/",
+            "middleware": [
+              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "errorHandler"
+            ]
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/refresh",
+        "stack": [
+          {
+            "name": "auth"
+          },
+          {
+            "name": "<anonymous>"
+          },
+          {
+            "name": "<anonymous>"
+          }
+        ],
+        "inheritedMiddleware": [
+          "middleware",
+          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`",
+          "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'",
+          "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
+          "traceIdMiddleware",
+          "cors",
+          "csrfProtection",
+          "json",
+          "urlencoded",
+          "backpressureMiddleware",
+          "(req, res, next) => {\r\n  const start = Date.now(",
+          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }",
+          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }",
+          "errorHandler"
+        ],
+        "mountHits": [
+          {
+            "path": "",
+            "middleware": [
+              "middleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "traceIdMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "json"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "urlencoded"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "backpressureMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const start = Date.now("
+            ]
+          },
+          {
+            "path": "/",
+            "middleware": [
+              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "errorHandler"
+            ]
+          }
+        ]
+      },
+      {
+        "method": "POST",
+        "path": "/logout",
+        "stack": [
+          {
+            "name": "<anonymous>"
+          },
+          {
+            "name": "<anonymous>"
+          }
+        ],
+        "inheritedMiddleware": [
+          "middleware",
+          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`",
+          "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'",
+          "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
+          "traceIdMiddleware",
+          "cors",
+          "csrfProtection",
+          "json",
+          "urlencoded",
+          "backpressureMiddleware",
+          "(req, res, next) => {\r\n  const start = Date.now(",
+          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }",
+          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }",
+          "errorHandler"
+        ],
+        "mountHits": [
+          {
+            "path": "",
+            "middleware": [
+              "middleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "traceIdMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -212,7 +691,7 @@
       },
       {
         "method": "GET",
-        "path": "/health/live",
+        "path": "/me",
         "stack": [
           {
             "name": "<anonymous>"
@@ -225,15 +704,12 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
-          "live",
-          "readiness",
           "(req, res, next) => {\r\n  const start = Date.now(",
           "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }",
-          "readiness",
-          "live",
           "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }",
           "errorHandler"
         ],
@@ -277,133 +753,7 @@
           {
             "path": "",
             "middleware": [
-              "json"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "urlencoded"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "backpressureMiddleware"
-            ]
-          },
-          {
-            "path": "/health/live",
-            "middleware": [
-              "live"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const start = Date.now("
-            ]
-          },
-          {
-            "path": "/",
-            "middleware": [
-              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "/health/live",
-            "middleware": [
-              "live"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "errorHandler"
-            ]
-          }
-        ]
-      },
-      {
-        "method": "GET",
-        "path": "/health/ready",
-        "stack": [
-          {
-            "name": "<anonymous>"
-          }
-        ],
-        "inheritedMiddleware": [
-          "middleware",
-          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`",
-          "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'",
-          "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
-          "traceIdMiddleware",
-          "cors",
-          "json",
-          "urlencoded",
-          "backpressureMiddleware",
-          "ready",
-          "readiness",
-          "(req, res, next) => {\r\n  const start = Date.now(",
-          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }",
-          "readiness",
-          "ready",
-          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }",
-          "errorHandler"
-        ],
-        "mountHits": [
-          {
-            "path": "",
-            "middleware": [
-              "middleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "traceIdMiddleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "cors"
+              "csrfProtection"
             ]
           },
           {
@@ -425,18 +775,6 @@
             ]
           },
           {
-            "path": "/health/ready",
-            "middleware": [
-              "ready"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
             "path": "",
             "middleware": [
               "(req, res, next) => {\r\n  const start = Date.now("
@@ -446,261 +784,6 @@
             "path": "/",
             "middleware": [
               "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "/health/ready",
-            "middleware": [
-              "ready"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "errorHandler"
-            ]
-          }
-        ]
-      },
-      {
-        "method": "GET",
-        "path": "/health",
-        "stack": [
-          {
-            "name": "<anonymous>"
-          }
-        ],
-        "inheritedMiddleware": [
-          "middleware",
-          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`",
-          "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'",
-          "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
-          "traceIdMiddleware",
-          "cors",
-          "json",
-          "urlencoded",
-          "backpressureMiddleware",
-          "readiness",
-          "(req, res, next) => {\r\n  const start = Date.now(",
-          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }",
-          "readiness",
-          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }",
-          "errorHandler"
-        ],
-        "mountHits": [
-          {
-            "path": "",
-            "middleware": [
-              "middleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "traceIdMiddleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "cors"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "json"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "urlencoded"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "backpressureMiddleware"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const start = Date.now("
-            ]
-          },
-          {
-            "path": "/",
-            "middleware": [
-              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "errorHandler"
-            ]
-          }
-        ]
-      },
-      {
-        "method": "GET",
-        "path": "/health/production",
-        "stack": [
-          {
-            "name": "<anonymous>"
-          }
-        ],
-        "inheritedMiddleware": [
-          "middleware",
-          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`",
-          "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'",
-          "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
-          "traceIdMiddleware",
-          "cors",
-          "json",
-          "urlencoded",
-          "backpressureMiddleware",
-          "readiness",
-          "production",
-          "(req, res, next) => {\r\n  const start = Date.now(",
-          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }",
-          "readiness",
-          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }",
-          "errorHandler"
-        ],
-        "mountHits": [
-          {
-            "path": "",
-            "middleware": [
-              "middleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "traceIdMiddleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "cors"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "json"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "urlencoded"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "backpressureMiddleware"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "/health/production",
-            "middleware": [
-              "production"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const start = Date.now("
-            ]
-          },
-          {
-            "path": "/",
-            "middleware": [
-              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
             ]
           },
           {
@@ -726,6 +809,9 @@
           },
           {
             "name": "<anonymous>"
+          },
+          {
+            "name": "<anonymous>"
           }
         ],
         "inheritedMiddleware": [
@@ -735,6 +821,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -778,6 +865,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -833,6 +926,9 @@
           },
           {
             "name": "<anonymous>"
+          },
+          {
+            "name": "<anonymous>"
           }
         ],
         "inheritedMiddleware": [
@@ -842,6 +938,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -885,6 +982,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -939,6 +1042,9 @@
             "name": "authenticate"
           },
           {
+            "name": "<anonymous>"
+          },
+          {
             "name": "idempotencyStrict"
           },
           {
@@ -952,6 +1058,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -995,6 +1102,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -1053,6 +1166,9 @@
           },
           {
             "name": "<anonymous>"
+          },
+          {
+            "name": "<anonymous>"
           }
         ],
         "inheritedMiddleware": [
@@ -1062,6 +1178,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -1105,6 +1222,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -1159,6 +1282,9 @@
             "name": "authenticate"
           },
           {
+            "name": "<anonymous>"
+          },
+          {
             "name": "idempotencyStrict"
           },
           {
@@ -1172,6 +1298,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -1215,6 +1342,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -1269,6 +1402,9 @@
             "name": "authenticate"
           },
           {
+            "name": "<anonymous>"
+          },
+          {
             "name": "idempotencyStrict"
           },
           {
@@ -1282,6 +1418,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -1325,6 +1462,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -1380,6 +1523,9 @@
           },
           {
             "name": "<anonymous>"
+          },
+          {
+            "name": "<anonymous>"
           }
         ],
         "inheritedMiddleware": [
@@ -1389,6 +1535,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -1432,6 +1579,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -1489,6 +1642,9 @@
             "name": "requireRole(admin)"
           },
           {
+            "name": "<anonymous>"
+          },
+          {
             "name": "idempotencyStrict"
           },
           {
@@ -1502,6 +1658,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -1545,6 +1702,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -1609,6 +1772,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -1652,6 +1816,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -1704,6 +1874,9 @@
         "stack": [
           {
             "name": "<anonymous>"
+          },
+          {
+            "name": "<anonymous>"
           }
         ],
         "inheritedMiddleware": [
@@ -1713,6 +1886,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -1756,6 +1930,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -1808,6 +1988,9 @@
         "stack": [
           {
             "name": "<anonymous>"
+          },
+          {
+            "name": "<anonymous>"
           }
         ],
         "inheritedMiddleware": [
@@ -1817,6 +2000,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -1860,6 +2044,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -1921,6 +2111,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -1968,6 +2159,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -2053,6 +2250,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -2100,6 +2298,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -2185,6 +2389,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -2230,6 +2435,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -2303,6 +2514,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -2348,6 +2560,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -2421,6 +2639,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -2467,6 +2686,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -2546,6 +2771,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -2591,6 +2817,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -2664,6 +2896,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -2707,6 +2940,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -2768,6 +3007,7 @@
           "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID(",
           "traceIdMiddleware",
           "cors",
+          "csrfProtection",
           "json",
           "urlencoded",
           "backpressureMiddleware",
@@ -2811,6 +3051,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -2930,6 +3176,13 @@
           "cors"
         ],
         "raw": "cors({\r\n  origin(origin, callback) {\r\n    if (!origin || env.CORS_ORIGINS.includes(origin)) {\r\n      callback(null, true"
+      },
+      {
+        "path": "",
+        "middlewareNames": [
+          "csrfProtection"
+        ],
+        "raw": "csrfProtection"
       },
       {
         "path": "/api/v1/payment/webhook/razorpay",
@@ -3063,7 +3316,8 @@
     "middleware": [
       "authenticate",
       "requireRole",
-      "invalidateUserActiveCache"
+      "invalidateUserActiveCache",
+      "csrfProtection"
     ],
     "dependencies": {
       "dependencies": {
@@ -3140,6 +3394,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -3183,6 +3438,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -3268,6 +3529,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -3311,6 +3573,559 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "json"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "urlencoded"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "backpressureMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const start = Date.now("
+            ]
+          },
+          {
+            "path": "/",
+            "middleware": [
+              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "errorHandler"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/register"
+      },
+      "checks": {
+        "auth": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "rbac": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "rateLimit": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "idempotency": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "validation": {
+          "status": "MISSING",
+          "evidence": null
+        }
+      },
+      "proof": {
+        "routeStack": [
+          "auth",
+          "<anonymous>",
+          "<anonymous>"
+        ],
+        "inherited": [
+          "middleware",
+          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
+          "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
+          "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
+          "traceidmiddleware",
+          "cors",
+          "csrfprotection",
+          "json",
+          "urlencoded",
+          "backpressuremiddleware",
+          "(req, res, next) => {\r\n  const start = date.now(",
+          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
+          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
+          "errorhandler"
+        ],
+        "mounts": [
+          {
+            "path": "",
+            "middleware": [
+              "middleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "traceIdMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "json"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "urlencoded"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "backpressureMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const start = Date.now("
+            ]
+          },
+          {
+            "path": "/",
+            "middleware": [
+              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "errorHandler"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/login"
+      },
+      "checks": {
+        "auth": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "rbac": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "rateLimit": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "idempotency": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "validation": {
+          "status": "MISSING",
+          "evidence": null
+        }
+      },
+      "proof": {
+        "routeStack": [
+          "auth",
+          "<anonymous>",
+          "<anonymous>"
+        ],
+        "inherited": [
+          "middleware",
+          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
+          "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
+          "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
+          "traceidmiddleware",
+          "cors",
+          "csrfprotection",
+          "json",
+          "urlencoded",
+          "backpressuremiddleware",
+          "(req, res, next) => {\r\n  const start = date.now(",
+          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
+          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
+          "errorhandler"
+        ],
+        "mounts": [
+          {
+            "path": "",
+            "middleware": [
+              "middleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "traceIdMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "json"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "urlencoded"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "backpressureMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const start = Date.now("
+            ]
+          },
+          {
+            "path": "/",
+            "middleware": [
+              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "errorHandler"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/refresh"
+      },
+      "checks": {
+        "auth": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "rbac": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "rateLimit": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "idempotency": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "validation": {
+          "status": "MISSING",
+          "evidence": null
+        }
+      },
+      "proof": {
+        "routeStack": [
+          "auth",
+          "<anonymous>",
+          "<anonymous>"
+        ],
+        "inherited": [
+          "middleware",
+          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
+          "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
+          "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
+          "traceidmiddleware",
+          "cors",
+          "csrfprotection",
+          "json",
+          "urlencoded",
+          "backpressuremiddleware",
+          "(req, res, next) => {\r\n  const start = date.now(",
+          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
+          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
+          "errorhandler"
+        ],
+        "mounts": [
+          {
+            "path": "",
+            "middleware": [
+              "middleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "traceIdMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "json"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "urlencoded"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "backpressureMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const start = Date.now("
+            ]
+          },
+          {
+            "path": "/",
+            "middleware": [
+              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "errorHandler"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/logout"
+      },
+      "checks": {
+        "auth": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "rbac": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "rateLimit": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "idempotency": {
+          "status": "MISSING",
+          "evidence": null
+        },
+        "validation": {
+          "status": "MISSING",
+          "evidence": null
+        }
+      },
+      "proof": {
+        "routeStack": [
+          "<anonymous>",
+          "<anonymous>"
+        ],
+        "inherited": [
+          "middleware",
+          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
+          "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
+          "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
+          "traceidmiddleware",
+          "cors",
+          "csrfprotection",
+          "json",
+          "urlencoded",
+          "backpressuremiddleware",
+          "(req, res, next) => {\r\n  const start = date.now(",
+          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
+          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
+          "errorhandler"
+        ],
+        "mounts": [
+          {
+            "path": "",
+            "middleware": [
+              "middleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "traceIdMiddleware"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -3361,7 +4176,7 @@
     {
       "route": {
         "method": "GET",
-        "path": "/health/live"
+        "path": "/me"
       },
       "checks": {
         "auth": {
@@ -3396,15 +4211,12 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
-          "live",
-          "readiness",
           "(req, res, next) => {\r\n  const start = date.now(",
           "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
-          "readiness",
-          "live",
           "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
           "errorhandler"
         ],
@@ -3448,157 +4260,7 @@
           {
             "path": "",
             "middleware": [
-              "json"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "urlencoded"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "backpressureMiddleware"
-            ]
-          },
-          {
-            "path": "/health/live",
-            "middleware": [
-              "live"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const start = Date.now("
-            ]
-          },
-          {
-            "path": "/",
-            "middleware": [
-              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "/health/live",
-            "middleware": [
-              "live"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "errorHandler"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "route": {
-        "method": "GET",
-        "path": "/health/ready"
-      },
-      "checks": {
-        "auth": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "rbac": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "rateLimit": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "idempotency": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "validation": {
-          "status": "MISSING",
-          "evidence": null
-        }
-      },
-      "proof": {
-        "routeStack": [
-          "<anonymous>"
-        ],
-        "inherited": [
-          "middleware",
-          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
-          "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
-          "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
-          "traceidmiddleware",
-          "cors",
-          "json",
-          "urlencoded",
-          "backpressuremiddleware",
-          "ready",
-          "readiness",
-          "(req, res, next) => {\r\n  const start = date.now(",
-          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
-          "readiness",
-          "ready",
-          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
-          "errorhandler"
-        ],
-        "mounts": [
-          {
-            "path": "",
-            "middleware": [
-              "middleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "traceIdMiddleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "cors"
+              "csrfProtection"
             ]
           },
           {
@@ -3620,18 +4282,6 @@
             ]
           },
           {
-            "path": "/health/ready",
-            "middleware": [
-              "ready"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
             "path": "",
             "middleware": [
               "(req, res, next) => {\r\n  const start = Date.now("
@@ -3641,309 +4291,6 @@
             "path": "/",
             "middleware": [
               "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "/health/ready",
-            "middleware": [
-              "ready"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "errorHandler"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "route": {
-        "method": "GET",
-        "path": "/health"
-      },
-      "checks": {
-        "auth": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "rbac": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "rateLimit": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "idempotency": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "validation": {
-          "status": "MISSING",
-          "evidence": null
-        }
-      },
-      "proof": {
-        "routeStack": [
-          "<anonymous>"
-        ],
-        "inherited": [
-          "middleware",
-          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
-          "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
-          "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
-          "traceidmiddleware",
-          "cors",
-          "json",
-          "urlencoded",
-          "backpressuremiddleware",
-          "readiness",
-          "(req, res, next) => {\r\n  const start = date.now(",
-          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
-          "readiness",
-          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
-          "errorhandler"
-        ],
-        "mounts": [
-          {
-            "path": "",
-            "middleware": [
-              "middleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "traceIdMiddleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "cors"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "json"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "urlencoded"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "backpressureMiddleware"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const start = Date.now("
-            ]
-          },
-          {
-            "path": "/",
-            "middleware": [
-              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'Route not found.',\r\n    path:    req.path,\r\n    code:    'NOT_FOUND',\r\n  }"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "errorHandler"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "route": {
-        "method": "GET",
-        "path": "/health/production"
-      },
-      "checks": {
-        "auth": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "rbac": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "rateLimit": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "idempotency": {
-          "status": "MISSING",
-          "evidence": null
-        },
-        "validation": {
-          "status": "MISSING",
-          "evidence": null
-        }
-      },
-      "proof": {
-        "routeStack": [
-          "<anonymous>"
-        ],
-        "inherited": [
-          "middleware",
-          "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
-          "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
-          "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
-          "traceidmiddleware",
-          "cors",
-          "json",
-          "urlencoded",
-          "backpressuremiddleware",
-          "readiness",
-          "production",
-          "(req, res, next) => {\r\n  const start = date.now(",
-          "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
-          "readiness",
-          "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
-          "errorhandler"
-        ],
-        "mounts": [
-          {
-            "path": "",
-            "middleware": [
-              "middleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalUrl}`"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  res.setHeader('X-Content-Type-Options',  'nosniff'"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const requestId = req.headers['x-request-id'] || crypto.randomUUID("
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "traceIdMiddleware"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "cors"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "json"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "urlencoded"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "backpressureMiddleware"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
-            ]
-          },
-          {
-            "path": "/health/production",
-            "middleware": [
-              "production"
-            ]
-          },
-          {
-            "path": "",
-            "middleware": [
-              "(req, res, next) => {\r\n  const start = Date.now("
-            ]
-          },
-          {
-            "path": "/",
-            "middleware": [
-              "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'PlanBuddy Backend API',\r\n    version:   env.APP_VERSION || '9.0.0',\r\n    apiUrl:    '/api/v1',\r\n    timestamp: new Date().toISOString(),\r\n  }"
-            ]
-          },
-          {
-            "path": "/health",
-            "middleware": [
-              "readiness"
             ]
           },
           {
@@ -3991,6 +4338,7 @@
       "proof": {
         "routeStack": [
           "authenticate",
+          "<anonymous>",
           "<anonymous>"
         ],
         "inherited": [
@@ -4000,6 +4348,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -4043,6 +4392,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -4120,6 +4475,7 @@
       "proof": {
         "routeStack": [
           "authenticate",
+          "<anonymous>",
           "<anonymous>"
         ],
         "inherited": [
@@ -4129,6 +4485,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -4172,6 +4529,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -4249,6 +4612,7 @@
       "proof": {
         "routeStack": [
           "authenticate",
+          "<anonymous>",
           "idempotencystrict",
           "<anonymous>"
         ],
@@ -4259,6 +4623,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -4302,6 +4667,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -4380,6 +4751,7 @@
         "routeStack": [
           "authenticate",
           "requirerole(admin)",
+          "<anonymous>",
           "<anonymous>"
         ],
         "inherited": [
@@ -4389,6 +4761,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -4432,6 +4805,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -4509,6 +4888,7 @@
       "proof": {
         "routeStack": [
           "authenticate",
+          "<anonymous>",
           "idempotencystrict",
           "<anonymous>"
         ],
@@ -4519,6 +4899,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -4562,6 +4943,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -4639,6 +5026,7 @@
       "proof": {
         "routeStack": [
           "authenticate",
+          "<anonymous>",
           "idempotencystrict",
           "<anonymous>"
         ],
@@ -4649,6 +5037,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -4692,6 +5081,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -4769,6 +5164,7 @@
       "proof": {
         "routeStack": [
           "authenticate",
+          "<anonymous>",
           "<anonymous>"
         ],
         "inherited": [
@@ -4778,6 +5174,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -4821,6 +5218,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -4899,6 +5302,7 @@
         "routeStack": [
           "authenticate",
           "requirerole(admin)",
+          "<anonymous>",
           "idempotencystrict",
           "<anonymous>"
         ],
@@ -4909,6 +5313,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -4952,6 +5357,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -5038,6 +5449,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -5081,6 +5493,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -5157,6 +5575,7 @@
       },
       "proof": {
         "routeStack": [
+          "<anonymous>",
           "<anonymous>"
         ],
         "inherited": [
@@ -5166,6 +5585,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -5209,6 +5629,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -5285,6 +5711,7 @@
       },
       "proof": {
         "routeStack": [
+          "<anonymous>",
           "<anonymous>"
         ],
         "inherited": [
@@ -5294,6 +5721,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -5337,6 +5765,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -5422,6 +5856,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -5469,6 +5904,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -5578,6 +6019,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -5625,6 +6067,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -5734,6 +6182,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -5779,6 +6228,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -5876,6 +6331,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -5921,6 +6377,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -6018,6 +6480,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -6064,6 +6527,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -6167,6 +6636,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -6212,6 +6682,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -6309,6 +6785,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -6352,6 +6829,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -6437,6 +6920,7 @@
           "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
           "traceidmiddleware",
           "cors",
+          "csrfprotection",
           "json",
           "urlencoded",
           "backpressuremiddleware",
@@ -6480,6 +6964,12 @@
             "path": "",
             "middleware": [
               "cors"
+            ]
+          },
+          {
+            "path": "",
+            "middleware": [
+              "csrfProtection"
             ]
           },
           {
@@ -6547,6 +7037,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -6556,7 +7047,7 @@
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 13
+          "handlerIndex": 14
         }
       }
     },
@@ -6578,6 +7069,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -6587,14 +7079,110 @@
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 13
+          "handlerIndex": 14
         }
       }
     },
     {
       "route": {
-        "method": "GET",
-        "path": "/health/live"
+        "method": "POST",
+        "path": "/register"
+      },
+      "checks": {
+        "execution_order_valid": "YES",
+        "issues": [],
+        "proof": {
+          "combinedStack": [
+            "middleware",
+            "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
+            "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
+            "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
+            "traceidmiddleware",
+            "cors",
+            "csrfprotection",
+            "json",
+            "urlencoded",
+            "backpressuremiddleware",
+            "(req, res, next) => {\r\n  const start = date.now(",
+            "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
+            "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
+            "errorhandler",
+            "auth",
+            "<anonymous>",
+            "<anonymous>"
+          ],
+          "handlerIndex": 16
+        }
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/login"
+      },
+      "checks": {
+        "execution_order_valid": "YES",
+        "issues": [],
+        "proof": {
+          "combinedStack": [
+            "middleware",
+            "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
+            "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
+            "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
+            "traceidmiddleware",
+            "cors",
+            "csrfprotection",
+            "json",
+            "urlencoded",
+            "backpressuremiddleware",
+            "(req, res, next) => {\r\n  const start = date.now(",
+            "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
+            "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
+            "errorhandler",
+            "auth",
+            "<anonymous>",
+            "<anonymous>"
+          ],
+          "handlerIndex": 16
+        }
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/refresh"
+      },
+      "checks": {
+        "execution_order_valid": "YES",
+        "issues": [],
+        "proof": {
+          "combinedStack": [
+            "middleware",
+            "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
+            "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
+            "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
+            "traceidmiddleware",
+            "cors",
+            "csrfprotection",
+            "json",
+            "urlencoded",
+            "backpressuremiddleware",
+            "(req, res, next) => {\r\n  const start = date.now(",
+            "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
+            "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
+            "errorhandler",
+            "auth",
+            "<anonymous>",
+            "<anonymous>"
+          ],
+          "handlerIndex": 16
+        }
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/logout"
       },
       "checks": {
         "execution_order_valid": "UNKNOWN",
@@ -6609,85 +7197,15 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
-            "live",
-            "readiness",
             "(req, res, next) => {\r\n  const start = date.now(",
             "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
-            "readiness",
-            "live",
             "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
             "errorhandler",
-            "<anonymous>"
-          ],
-          "handlerIndex": 17
-        }
-      }
-    },
-    {
-      "route": {
-        "method": "GET",
-        "path": "/health/ready"
-      },
-      "checks": {
-        "execution_order_valid": "UNKNOWN",
-        "issues": [
-          "auth middleware missing — order unknown"
-        ],
-        "proof": {
-          "combinedStack": [
-            "middleware",
-            "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
-            "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
-            "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
-            "traceidmiddleware",
-            "cors",
-            "json",
-            "urlencoded",
-            "backpressuremiddleware",
-            "ready",
-            "readiness",
-            "(req, res, next) => {\r\n  const start = date.now(",
-            "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
-            "readiness",
-            "ready",
-            "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
-            "errorhandler",
-            "<anonymous>"
-          ],
-          "handlerIndex": 17
-        }
-      }
-    },
-    {
-      "route": {
-        "method": "GET",
-        "path": "/health"
-      },
-      "checks": {
-        "execution_order_valid": "UNKNOWN",
-        "issues": [
-          "auth middleware missing — order unknown"
-        ],
-        "proof": {
-          "combinedStack": [
-            "middleware",
-            "(req, res, next) => {\r\n    if (!req.secure && req.get('x-forwarded-proto') !== 'https') {\r\n      return res.redirect(301, `https://${req.hostname}${req.originalurl}`",
-            "(req, res, next) => {\r\n  res.setheader('x-content-type-options',  'nosniff'",
-            "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
-            "traceidmiddleware",
-            "cors",
-            "json",
-            "urlencoded",
-            "backpressuremiddleware",
-            "readiness",
-            "(req, res, next) => {\r\n  const start = date.now(",
-            "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
-            "readiness",
-            "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
-            "errorhandler",
+            "<anonymous>",
             "<anonymous>"
           ],
           "handlerIndex": 15
@@ -6697,7 +7215,7 @@
     {
       "route": {
         "method": "GET",
-        "path": "/health/production"
+        "path": "/me"
       },
       "checks": {
         "execution_order_valid": "UNKNOWN",
@@ -6712,19 +7230,17 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
-            "readiness",
-            "production",
             "(req, res, next) => {\r\n  const start = date.now(",
             "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
-            "readiness",
             "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 16
+          "handlerIndex": 14
         }
       }
     },
@@ -6744,6 +7260,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -6752,9 +7269,10 @@
             "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
             "errorhandler",
             "authenticate",
+            "<anonymous>",
             "<anonymous>"
           ],
-          "handlerIndex": 14
+          "handlerIndex": 16
         }
       }
     },
@@ -6774,6 +7292,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -6782,9 +7301,10 @@
             "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
             "errorhandler",
             "authenticate",
+            "<anonymous>",
             "<anonymous>"
           ],
-          "handlerIndex": 14
+          "handlerIndex": 16
         }
       }
     },
@@ -6804,6 +7324,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -6812,10 +7333,11 @@
             "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
             "errorhandler",
             "authenticate",
+            "<anonymous>",
             "idempotencystrict",
             "<anonymous>"
           ],
-          "handlerIndex": 15
+          "handlerIndex": 17
         }
       }
     },
@@ -6835,6 +7357,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -6844,9 +7367,10 @@
             "errorhandler",
             "authenticate",
             "requirerole(admin)",
+            "<anonymous>",
             "<anonymous>"
           ],
-          "handlerIndex": 15
+          "handlerIndex": 17
         }
       }
     },
@@ -6866,6 +7390,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -6874,10 +7399,11 @@
             "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
             "errorhandler",
             "authenticate",
+            "<anonymous>",
             "idempotencystrict",
             "<anonymous>"
           ],
-          "handlerIndex": 15
+          "handlerIndex": 17
         }
       }
     },
@@ -6897,6 +7423,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -6905,10 +7432,11 @@
             "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
             "errorhandler",
             "authenticate",
+            "<anonymous>",
             "idempotencystrict",
             "<anonymous>"
           ],
-          "handlerIndex": 15
+          "handlerIndex": 17
         }
       }
     },
@@ -6928,6 +7456,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -6936,9 +7465,10 @@
             "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
             "errorhandler",
             "authenticate",
+            "<anonymous>",
             "<anonymous>"
           ],
-          "handlerIndex": 14
+          "handlerIndex": 16
         }
       }
     },
@@ -6958,6 +7488,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -6967,10 +7498,11 @@
             "errorhandler",
             "authenticate",
             "requirerole(admin)",
+            "<anonymous>",
             "idempotencystrict",
             "<anonymous>"
           ],
-          "handlerIndex": 16
+          "handlerIndex": 18
         }
       }
     },
@@ -6992,6 +7524,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7002,7 +7535,7 @@
             "webhook",
             "<anonymous>"
           ],
-          "handlerIndex": 14
+          "handlerIndex": 15
         }
       }
     },
@@ -7024,6 +7557,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7031,9 +7565,10 @@
             "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
             "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
             "errorhandler",
+            "<anonymous>",
             "<anonymous>"
           ],
-          "handlerIndex": 13
+          "handlerIndex": 15
         }
       }
     },
@@ -7055,6 +7590,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7062,9 +7598,10 @@
             "(req, res) => {\r\n  res.json({\r\n    success:   true,\r\n    message:   'planbuddy backend api',\r\n    version:   env.app_version || '9.0.0',\r\n    apiurl:    '/api/v1',\r\n    timestamp: new date().toisostring(),\r\n  }",
             "(req, res) => {\r\n  res.status(404).json({\r\n    success: false,\r\n    message: 'route not found.',\r\n    path:    req.path,\r\n    code:    'not_found',\r\n  }",
             "errorhandler",
+            "<anonymous>",
             "<anonymous>"
           ],
-          "handlerIndex": 13
+          "handlerIndex": 15
         }
       }
     },
@@ -7086,6 +7623,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7099,7 +7637,7 @@
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 17
+          "handlerIndex": 18
         }
       }
     },
@@ -7121,6 +7659,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7134,7 +7673,7 @@
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 17
+          "handlerIndex": 18
         }
       }
     },
@@ -7156,6 +7695,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7167,7 +7707,7 @@
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 15
+          "handlerIndex": 16
         }
       }
     },
@@ -7189,6 +7729,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7200,7 +7741,7 @@
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 15
+          "handlerIndex": 16
         }
       }
     },
@@ -7222,6 +7763,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7234,7 +7776,7 @@
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 16
+          "handlerIndex": 17
         }
       }
     },
@@ -7256,6 +7798,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7267,7 +7810,7 @@
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 15
+          "handlerIndex": 16
         }
       }
     },
@@ -7289,6 +7832,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7298,7 +7842,7 @@
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 13
+          "handlerIndex": 14
         }
       }
     },
@@ -7320,6 +7864,7 @@
             "(req, res, next) => {\r\n  const requestid = req.headers['x-request-id'] || crypto.randomuuid(",
             "traceidmiddleware",
             "cors",
+            "csrfprotection",
             "json",
             "urlencoded",
             "backpressuremiddleware",
@@ -7329,7 +7874,7 @@
             "errorhandler",
             "<anonymous>"
           ],
-          "handlerIndex": 13
+          "handlerIndex": 14
         }
       }
     }

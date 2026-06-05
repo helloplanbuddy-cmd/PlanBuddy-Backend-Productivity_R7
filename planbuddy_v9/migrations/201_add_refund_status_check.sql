@@ -22,15 +22,24 @@ WHERE status NOT IN (
 );
 
 -- Add CHECK constraint to validate refund status
-ALTER TABLE refunds
-ADD CONSTRAINT refunds_status_check
-CHECK (status IN (
-  'created',      -- Refund initiated by user/system
-  'initiated',    -- Refund sent to payment processor
-  'processed',    -- Payment processor confirmed refund
-  'failed',       -- Refund attempt failed (will retry or escalate)
-  'cancelled'     -- Refund cancelled before processing
-));
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'refunds_status_check'
+  ) THEN
+    EXECUTE 'ALTER TABLE refunds
+      ADD CONSTRAINT refunds_status_check
+      CHECK (status IN (
+        ''created'',      -- Refund initiated by user/system
+        ''initiated'',    -- Refund sent to payment processor
+        ''processed'',    -- Refund accepted by payment processor
+        ''failed'',       -- Refund attempt failed (will retry or escalate)
+        ''cancelled''     -- Refund cancelled before processing
+      ))';
+  END IF;
+END $$;
 
 -- Record migration
 INSERT INTO schema_migrations (version, filename, run_at)

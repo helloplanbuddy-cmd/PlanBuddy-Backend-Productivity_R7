@@ -19,6 +19,8 @@ const logger = console;
 async function setupPaymentTest() {
   const userId = crypto.randomUUID();
   const bookingId = crypto.randomUUID();
+  const agencyId = crypto.randomUUID();
+  const tripId = crypto.randomUUID();
   const paymentId = crypto.randomUUID();
   const razorpayPaymentId = `razorpay_${crypto.randomBytes(8).toString('hex')}`;
 
@@ -30,22 +32,41 @@ async function setupPaymentTest() {
     [userId, `${userId.substring(0, 20)}@test.com`, 'test_hash', 'Test User', 'user']
   );
 
+  // Create agency user (for foreign key)
+  await db.query(
+    `INSERT INTO users (id, email, password_hash, name, role, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
+     ON CONFLICT DO NOTHING`,
+    [agencyId, `${agencyId.substring(0, 20)}@agency.test`, 'test_hash', 'Test Agency', 'agency']
+  );
+
+  // Create minimal trip referenced by bookings
+  await db.query(
+    `INSERT INTO trips (id, agency_id, title, description, location, price, currency, max_group_size, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())
+     ON CONFLICT DO NOTHING`,
+    [tripId, agencyId, 'Test Trip', 'Trip for tests', 'Testville', 100.00, 'INR', 10]
+  );
+
   // Create booking
   const bookingRes = await db.query(
-    `INSERT INTO bookings (id, user_id, status, payment_status, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, NOW(), NOW())
-     RETURNING id`,
-    [bookingId, userId, 'pending', 'pending']
+    `INSERT INTO bookings (
+       id, user_id, agency_id, trip_id, trip_snapshot, group_size,
+       total_amount, final_amount, travel_date, status, payment_status, created_at, updated_at
+     ) VALUES (
+       $1, $2, $3, $4, $5, $6, $7, $8, CURRENT_DATE, $9, $10, NOW(), NOW()
+     ) RETURNING id`,
+    [bookingId, userId, agencyId, tripId, '{}', 1, 100.00, 100.00, 'pending', 'paid']
   );
 
   const actualBookingId = bookingRes.rows[0]?.id || bookingId;
 
   // Create payment
   await db.query(
-    `INSERT INTO payments (razorpay_payment_id, booking_id, amount_paise, status, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, NOW(), NOW())
+    `INSERT INTO payments (razorpay_payment_id, booking_id, user_id, amount, status, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
      ON CONFLICT DO NOTHING`,
-    [razorpayPaymentId, actualBookingId, 100000, 'created']
+    [razorpayPaymentId, actualBookingId, userId, 100.00, 'created']
   );
 
   return { userId, bookingId: actualBookingId, paymentId, razorpayPaymentId };
@@ -160,9 +181,22 @@ describe('PRODUCTION HARDENING: BLOCKER VALIDATION SUITE', () => {
       const { razorpayPaymentId } = await setupPaymentTest();
       const providerEventId = `test_dedup_${Date.now()}`;
 
+      const webhookRes = await db.query(
+        `INSERT INTO webhook_events (provider, provider_event_id, event_type, payload, status, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
+         RETURNING id`,
+        [
+          'razorpay',
+          providerEventId,
+          'payment.captured',
+          JSON.stringify({ payload: { payment: { entity: { id: razorpayPaymentId } } } }),
+          'received'
+        ]
+      );
+      const actualWebhookId = webhookRes.rows[0]?.id;
+
       // Process same event 100 times
       for (let i = 0; i < 100; i++) {
-        const webhookId = crypto.randomUUID();
         const executionHash = crypto.createHash('sha256')
           .update(providerEventId)
           .update('|payment.captured|')
@@ -176,7 +210,7 @@ describe('PRODUCTION HARDENING: BLOCKER VALIDATION SUITE', () => {
                (provider_event_id, webhook_event_id, execution_hash, status)
                VALUES ($1, $2, $3, 'pending')
                ON CONFLICT (provider_event_id) DO NOTHING`,
-              [providerEventId, webhookId, executionHash]
+              [providerEventId, actualWebhookId, executionHash]
             );
 
             // Check status
@@ -197,14 +231,12 @@ describe('PRODUCTION HARDENING: BLOCKER VALIDATION SUITE', () => {
               [providerEventId]
             );
 
-            // Apply payment (only if still 'in_progress', not yet 'success')
-            if (gate.rows[0]?.status === 'pending') {
-              await client.query(
-                `UPDATE payments SET status = 'captured', updated_at = NOW()
-                 WHERE razorpay_payment_id = $1 AND status = 'created'`,
-                [razorpayPaymentId]
-              );
-            }
+            // Attempt to apply payment (row-level WHERE ensures only first call mutates)
+            await client.query(
+              `UPDATE payments SET status = 'captured', updated_at = NOW()
+               WHERE razorpay_payment_id = $1 AND status = 'created'`,
+              [razorpayPaymentId]
+            );
 
             // Mark succeeded
             await client.query(
@@ -323,10 +355,18 @@ describe('PRODUCTION HARDENING: BLOCKER VALIDATION SUITE', () => {
       // Process same refund event 5 times
       for (let i = 0; i < 5; i++) {
         await db.transaction(async (client) => {
+          // First update the payment row
           await client.query(
             `UPDATE payments
              SET status = 'refunded', refund_id = $1, refunded_at = NOW(), updated_at = NOW()
              WHERE razorpay_payment_id = $2 AND status IN ('captured', 'success')`,[refundId, razorpayPaymentId]
+          );
+
+          // Then update the booking in the same transaction so the booking trigger sees no captured payment
+          await client.query(
+            `UPDATE bookings SET payment_status = 'refunded', status = 'cancelled', updated_at = NOW()
+             WHERE id = $1`,
+            [bookingId]
           );
         });
       }

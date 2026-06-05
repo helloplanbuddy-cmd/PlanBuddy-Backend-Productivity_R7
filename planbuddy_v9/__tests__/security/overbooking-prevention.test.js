@@ -20,6 +20,7 @@
  */
 
 const db = require('../../config/db');
+const { randomUUID } = require('crypto');
 
 describe('[M-2] Overbooking Prevention via Database Constraint', () => {
   let tripId;
@@ -27,6 +28,9 @@ describe('[M-2] Overbooking Prevention via Database Constraint', () => {
   let user1Id;
   let user2Id;
   let agencyId;
+  const agencyEmail = `agency-${randomUUID()}@test.com`;
+  const user1Email = `user1-${randomUUID()}@test.com`;
+  const user2Email = `user2-${randomUUID()}@test.com`;
 
   beforeAll(async () => {
     // Setup: create test agency
@@ -34,7 +38,7 @@ describe('[M-2] Overbooking Prevention via Database Constraint', () => {
       `INSERT INTO users (email, password_hash, name, role)
        VALUES ($1, $2, $3, $4)
        RETURNING id`,
-      ['agency@test.com', 'hash', 'Test Agency', 'agency']
+      [agencyEmail, 'hash', 'Test Agency', 'agency']
     );
     agencyId = agencyResult.rows[0].id;
 
@@ -60,7 +64,7 @@ describe('[M-2] Overbooking Prevention via Database Constraint', () => {
       `INSERT INTO users (email, password_hash, name, role)
        VALUES ($1, $2, $3, $4)
        RETURNING id`,
-      ['user1@test.com', 'hash', 'User 1', 'user']
+      [user1Email, 'hash', 'User 1', 'user']
     );
     user1Id = user1Result.rows[0].id;
 
@@ -68,7 +72,7 @@ describe('[M-2] Overbooking Prevention via Database Constraint', () => {
       `INSERT INTO users (email, password_hash, name, role)
        VALUES ($1, $2, $3, $4)
        RETURNING id`,
-      ['user2@test.com', 'hash', 'User 2', 'user']
+      [user2Email, 'hash', 'User 2', 'user']
     );
     user2Id = user2Result.rows[0].id;
   });

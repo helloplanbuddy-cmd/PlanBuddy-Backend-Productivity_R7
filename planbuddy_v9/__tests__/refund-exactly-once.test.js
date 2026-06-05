@@ -10,22 +10,28 @@
  *  4. Concurrent refund attempts
  */
 
+const { randomUUID } = require('crypto');
+
+// Ensure safe Razorpay env for tests before loading modules that require the SDK.
+process.env.RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || 'test_key';
+process.env.RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || 'test_secret';
+process.env.RAZORPAY_WEBHOOK_SECRET = process.env.RAZORPAY_WEBHOOK_SECRET || 'test_webhook_secret';
+
+// Mock Razorpay config before importing services that create the Razorpay client.
+jest.mock('../config/razorpay', () => ({
+  razorpay: {
+    refunds: {
+      async create({ payment_id, amount, notes }) {
+        return { id: `rfnd_${Date.now()}`, status: 'processed' };
+      }
+    }
+  }
+}));
+
 const db = require('../config/db');
 const { executeExactlyOnceRefund } = require('../services/exactlyOnceRefund');
 const { initiateRefund } = require('../services/refundService');
 const { CircuitBreaker } = require('../utils/circuitBreakerUtil');
-const { randomUUID } = require('crypto');
-
-// Ensure a minimal mock for Razorpay refunds during tests
-const razorpayConfig = require('../config/razorpay');
-if (!razorpayConfig.razorpay || typeof razorpayConfig.razorpay.refunds?.create !== 'function') {
-  razorpayConfig.razorpay = razorpayConfig.razorpay || {};
-  razorpayConfig.razorpay.refunds = {
-    async create({ payment_id, amount, notes }) {
-      return { id: `rfnd_${Date.now()}`, status: 'processed' };
-    }
-  };
-}
 
 async function createUserBookingPayment({ razorpayPaymentId = `pay_${Date.now()}-${randomUUID()}`, amount = 1000 }) {
   const userRes = await db.query(
@@ -288,7 +294,7 @@ describe('Refund System: Exactly-Once Guarantee', () => {
       // Insert two refund records with same payment_id + idempotency_key
       await db.query(
         `INSERT INTO refunds (payment_id, booking_id, user_id, idempotency_key, razorpay_refund_id, amount, status)
-         VALUES ($1, $2, $3, $4, $5, 100, 'succeeded')`,
+         VALUES ($1, $2, $3, $4, $5, 100, 'processed')`,
         [paymentId, bookingId, userId, idemKey, refundIdA]
       );
 
@@ -297,9 +303,9 @@ describe('Refund System: Exactly-Once Guarantee', () => {
       try {
         await db.query(
           `INSERT INTO refunds (payment_id, booking_id, user_id, idempotency_key, razorpay_refund_id, amount, status)
-           VALUES ($1, $2, $3, $4, $5, 100, 'succeeded')`,
-          [paymentId, bookingId, userId, idemKey, refundIdB]
-        );
+             VALUES ($1, $2, $3, $4, $5, 100, 'processed')`,
+            [paymentId, bookingId, userId, idemKey, refundIdB]
+          );
       } catch (err) {
         if (err.code === '23505') {  // Unique constraint violation
           constraintViolated = true;
@@ -319,7 +325,7 @@ describe('Refund System: Exactly-Once Guarantee', () => {
       // Insert first refund
       await db.query(
         `INSERT INTO refunds (payment_id, booking_id, user_id, razorpay_refund_id, amount, status)
-         VALUES ($1, $2, $3, $4, 100, 'succeeded')`,
+         VALUES ($1, $2, $3, $4, 100, 'processed')`,
         [fixture1.paymentId, fixture1.bookingId, fixture1.userId, refundId]
       );
 
@@ -328,9 +334,9 @@ describe('Refund System: Exactly-Once Guarantee', () => {
       try {
         await db.query(
           `INSERT INTO refunds (payment_id, booking_id, user_id, razorpay_refund_id, amount, status)
-           VALUES ($1, $2, $3, $4, 100, 'succeeded')`,
-          [fixture2.paymentId, fixture2.bookingId, fixture2.userId, refundId]
-        );
+             VALUES ($1, $2, $3, $4, 100, 'processed')`,
+            [fixture2.paymentId, fixture2.bookingId, fixture2.userId, refundId]
+          );
       } catch (err) {
         if (err.code === '23505') {
           constraintViolated = true;

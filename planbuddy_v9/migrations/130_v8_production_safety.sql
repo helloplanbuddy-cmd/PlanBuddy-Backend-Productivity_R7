@@ -59,11 +59,10 @@ $$ LANGUAGE plpgsql;
 -- Apply to payments table
 DO $$
 BEGIN
-  -- Drop if exists
   DROP TRIGGER IF EXISTS trg_payments_state_invariance ON payments;
-  -- Create new
-  CREATE TRIGGER trg_payments_state_invariance
-    BEFORE INSERT OR UPDATE ON payments
+  CREATE CONSTRAINT TRIGGER trg_payments_state_invariance
+    AFTER INSERT OR UPDATE ON payments
+    DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION enforce_payment_state_invariance();
 END $$;
 
@@ -89,8 +88,9 @@ $$ LANGUAGE plpgsql;
 DO $$
 BEGIN
   DROP TRIGGER IF EXISTS trg_bookings_payment_invariance ON bookings;
-  CREATE TRIGGER trg_bookings_payment_invariance
-    BEFORE INSERT OR UPDATE ON bookings
+  CREATE CONSTRAINT TRIGGER trg_bookings_payment_invariance
+    AFTER INSERT OR UPDATE ON bookings
+    DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION enforce_booking_payment_invariance();
 END $$;
 

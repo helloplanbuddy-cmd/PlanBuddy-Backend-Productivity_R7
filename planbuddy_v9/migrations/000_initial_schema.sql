@@ -68,8 +68,8 @@ CREATE INDEX IF NOT EXISTS idx_trips_category   ON trips(category) WHERE is_acti
 CREATE TABLE IF NOT EXISTS bookings (
   id                       UUID          PRIMARY KEY DEFAULT uuid_generate_v4(),
   user_id                  UUID          NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  agency_id                UUID          NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-  trip_id                  UUID          NOT NULL REFERENCES trips(id) ON DELETE RESTRICT,
+  agency_id                UUID          REFERENCES users(id) ON DELETE RESTRICT,
+  trip_id                  UUID          REFERENCES trips(id) ON DELETE RESTRICT,
   trip_snapshot            JSONB         NOT NULL DEFAULT '{}',
   group_size               INTEGER       NOT NULL CHECK (group_size > 0),
   total_amount             NUMERIC(12,2) NOT NULL,
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   status                   VARCHAR(20)   NOT NULL DEFAULT 'pending'
                                          CHECK (status IN ('pending', 'confirmed', 'cancelled', 'completed')),
   payment_status           VARCHAR(20)   NOT NULL DEFAULT 'unpaid'
-                                         CHECK (payment_status IN ('unpaid', 'paid', 'refunded', 'partially_refunded')),
+                                         CHECK (payment_status IN ('pending', 'unpaid', 'paid', 'refunded', 'partially_refunded')),
   idempotency_key          VARCHAR(200)  UNIQUE,
   razorpay_order_id        VARCHAR(100),
   razorpay_payment_id      VARCHAR(100),

@@ -4,7 +4,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon app.js",
-    "test": "jest --verbose",
+    "test": "jest --verbose --runInBand",
     "test:webhook-authenticity": "jest --runTestsByPath __tests__/webhookAuthenticity.unit.test.js",
     "test:financial": "jest --verbose --testPathPattern=financial-idempotency",
     "test:concurrency": "jest --verbose --testPathPattern=concurrency",

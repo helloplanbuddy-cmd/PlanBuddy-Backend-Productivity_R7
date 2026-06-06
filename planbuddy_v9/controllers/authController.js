@@ -122,10 +122,12 @@ exports.login = async (req, res, next) => {
     const passwordValid = await bcrypt.compare(password, user.password_hash);
     if (!passwordValid) {
       const newAttempts = user.failed_login_attempts + 1;
-      const lockedUntil = newAttempts >= MAX_FAILED_LOGINS ? `NOW() + INTERVAL '${LOCKOUT_MINUTES} minutes'` : 'NULL';
+      const lockUntilValue = newAttempts >= MAX_FAILED_LOGINS
+        ? new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000)
+        : null;
       await db.query(
-        `UPDATE users SET failed_login_attempts = $1, locked_until = ${lockedUntil} WHERE id = $2`,
-        [newAttempts, user.id]
+        `UPDATE users SET failed_login_attempts = $1, locked_until = $3 WHERE id = $2`,
+        [newAttempts, user.id, lockUntilValue]
       );
       if (newAttempts >= MAX_FAILED_LOGINS) {
         AuditService.log({ action: AuditService.ACTIONS.USER_LOCKED, entityType: 'user', entityId: user.id, req });

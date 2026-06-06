@@ -13,38 +13,40 @@ const db = require('../config/db');
 const crypto = require('crypto');
 
 async function createMinimalBookingAndPayment({ bookingId, paymentId, razorpayPaymentId, paymentStatus = 'created' }) {
-  const userId = `user-${crypto.randomUUID()}`;
-  const agencyId = `agency-${crypto.randomUUID()}`;
-  const tripId = `trip-${crypto.randomUUID()}`;
+  // UUID columns must receive pure UUID values.
+  // Prefixes like "user-" break casting into UUID.
+  const userId = crypto.randomUUID();
+  const agencyId = crypto.randomUUID();
+  const tripId = crypto.randomUUID();
 
   await db.query(
     `INSERT INTO users (id, email, password_hash, name, role, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, NOW(), NOW())`
-    , [userId, `${userId.substring(0, 10)}@test.com`, 'hash', 'Test User', 'user']
+     VALUES ($1, $2, $3, $4, $5, NOW(), NOW())`,
+    [userId, `${userId.substring(0, 10)}@test.com`, 'hash', 'Test User', 'user']
   );
 
   await db.query(
     `INSERT INTO users (id, email, password_hash, name, role, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, NOW(), NOW())`
-    , [agencyId, `${agencyId.substring(0, 10)}@test.com`, 'hash', 'Agency', 'agency']
+     VALUES ($1, $2, $3, $4, $5, NOW(), NOW())`,
+    [agencyId, `${agencyId.substring(0, 10)}@test.com`, 'hash', 'Agency', 'agency']
   );
 
   await db.query(
     `INSERT INTO trips (id, agency_id, title, description, location, price, max_group_size, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())`
-    , [tripId, agencyId, 'Test Trip', 'Desc', 'Loc', 10000.00, 10]
+     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())`,
+    [tripId, agencyId, 'Test Trip', 'Desc', 'Loc', 10000.00, 10]
   );
 
   await db.query(
     `INSERT INTO bookings (id, user_id, agency_id, trip_id, group_size, total_amount, final_amount, travel_date, status, payment_status, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`
-    , [bookingId, userId, agencyId, tripId, 1, 1000.00, 1000.00, '2026-12-01', 'pending', 'unpaid']
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())`,
+    [bookingId, userId, agencyId, tripId, 1, 1000.00, 1000.00, '2026-12-01', 'pending', 'unpaid']
   );
 
   await db.query(
     `INSERT INTO payments (id, razorpay_payment_id, booking_id, user_id, amount, status, created_at, updated_at)
-     VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())`
-    , [paymentId, razorpayPaymentId, bookingId, userId, 1000.00, paymentStatus]
+     VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())`,
+    [paymentId, razorpayPaymentId, bookingId, userId, 1000.00, paymentStatus]
   );
 
   return { userId, agencyId, tripId };
@@ -53,6 +55,7 @@ async function createMinimalBookingAndPayment({ bookingId, paymentId, razorpayPa
 describe('BLOCKER #1: Transaction-Level Idempotency', () => {
   beforeEach(async () => {
     await db.query('DELETE FROM webhook_event_execution_log');
+    await db.query('DELETE FROM refunds');
     await db.query('DELETE FROM payments');
     await db.query('DELETE FROM bookings');
     await db.query('DELETE FROM webhook_events');
@@ -60,6 +63,7 @@ describe('BLOCKER #1: Transaction-Level Idempotency', () => {
 
   afterEach(async () => {
     await db.query('DELETE FROM webhook_event_execution_log');
+    await db.query('DELETE FROM refunds');
     await db.query('DELETE FROM payments');
     await db.query('DELETE FROM bookings');
     await db.query('DELETE FROM webhook_events');
@@ -68,14 +72,14 @@ describe('BLOCKER #1: Transaction-Level Idempotency', () => {
   describe('Test A: Persist webhook, claim, kill before commit, restart', () => {
     test('should perform exactly one financial mutation after crash recovery', async () => {
       // Setup: Create a payment and booking
-      const bookingId = `booking-${crypto.randomUUID()}`;
-      const paymentId = `pay_${crypto.randomUUID()}`;
+      const bookingId = crypto.randomUUID();
+      const paymentId = crypto.randomUUID();
       const razorpayPaymentId = `razorpay_${crypto.randomUUID()}`;
 
       await createMinimalBookingAndPayment({ bookingId, paymentId, razorpayPaymentId, paymentStatus: 'created' });
 
       // Setup: Create webhook event
-      const webhookEventId = `evt_${crypto.randomUUID()}`;
+      const webhookEventId = crypto.randomUUID();
       const providerEventId = `razorpay_evt_${crypto.randomUUID()}`;
 
       await db.query(
@@ -185,23 +189,42 @@ describe('BLOCKER #1: Transaction-Level Idempotency', () => {
 
       // After fix: Both should roll back together
       expect(paymentStatus).toBe('created'); // Rolled back
-      expect(execStatus).toBe('pending');     // Also rolled back (inside transaction)
+      expect(execStatus).toBe('pending'); // Also rolled back (inside transaction)
     });
   });
 
   describe('Test B: 100 duplicate deliveries', () => {
     test('should apply exactly one financial mutation across 100 duplicates', async () => {
       // Setup
-      const bookingId = `booking-${crypto.randomUUID()}`;
-      const paymentId = `pay_${crypto.randomUUID()}`;
+      const bookingId = crypto.randomUUID();
+      const paymentId = crypto.randomUUID();
       const razorpayPaymentId = `razorpay_${crypto.randomUUID()}`;
-      const providerEventId = `razorpay_evt_${crypto.randomUUID()}`;
+      const providerEventId = crypto.randomUUID();
+      const webhookEventId = crypto.randomUUID();
 
       await createMinimalBookingAndPayment({ bookingId, paymentId, razorpayPaymentId, paymentStatus: 'created' });
 
+      await db.query(
+        `INSERT INTO webhook_events
+         (id, provider, provider_event_id, event_type, payload, status, created_at, updated_at)
+         VALUES ($1, 'razorpay', $2, 'payment.captured', $3, 'received', NOW(), NOW())`,
+        [
+          webhookEventId,
+          providerEventId,
+          JSON.stringify({
+            id: providerEventId,
+            event: 'payment.captured',
+            payload: {
+              payment: {
+                entity: { id: razorpayPaymentId }
+              }
+            }
+          })
+        ]
+      );
+
       // Simulate 100 duplicate deliveries
       for (let i = 0; i < 100; i++) {
-        const webhookEventId = `evt_${i}`;
         const executionHash = crypto.createHash('sha256')
           .update(providerEventId)
           .update('|payment.captured|')
@@ -210,7 +233,7 @@ describe('BLOCKER #1: Transaction-Level Idempotency', () => {
         try {
           await db.transaction(async (client) => {
             // Attempt to reserve (will conflict after first)
-            const reserved = await client.query(
+            await client.query(
               `INSERT INTO webhook_event_execution_log
                (provider_event_id, webhook_event_id, execution_hash, status)
                VALUES ($1, $2, $3, 'pending')
@@ -236,6 +259,16 @@ describe('BLOCKER #1: Transaction-Level Idempotency', () => {
                 `UPDATE webhook_event_execution_log
                  SET status = 'in_progress' WHERE provider_event_id = $1`,
                 [providerEventId]
+              );
+
+              await client.query(
+                `UPDATE bookings
+                 SET payment_status = 'paid', status = 'confirmed', updated_at = NOW()
+                 WHERE id = (
+                   SELECT booking_id FROM payments WHERE razorpay_payment_id = $1
+                 )
+                 AND status = 'pending'`,
+                [razorpayPaymentId]
               );
 
               await client.query(
@@ -278,10 +311,11 @@ describe('BLOCKER #1: Transaction-Level Idempotency', () => {
 
   describe('Test C: Kill process during transaction', () => {
     test('should not lose payment on abrupt process termination', async () => {
-      const bookingId = `booking-${crypto.randomUUID()}`;
-      const paymentId = `pay_${crypto.randomUUID()}`;
+      const bookingId = crypto.randomUUID();
+      const paymentId = crypto.randomUUID();
       const razorpayPaymentId = `razorpay_${crypto.randomUUID()}`;
-      const providerEventId = `razorpay_evt_${crypto.randomUUID()}`;
+      const providerEventId = crypto.randomUUID();
+      const webhookEventId = crypto.randomUUID();
 
       await createMinimalBookingAndPayment({
         bookingId,
@@ -289,6 +323,25 @@ describe('BLOCKER #1: Transaction-Level Idempotency', () => {
         razorpayPaymentId,
         paymentStatus: 'created'
       });
+
+      await db.query(
+        `INSERT INTO webhook_events
+         (id, provider, provider_event_id, event_type, payload, status, created_at, updated_at)
+         VALUES ($1, 'razorpay', $2, 'payment.captured', $3, 'received', NOW(), NOW())`,
+        [
+          webhookEventId,
+          providerEventId,
+          JSON.stringify({
+            id: providerEventId,
+            event: 'payment.captured',
+            payload: {
+              payment: {
+                entity: { id: razorpayPaymentId }
+              }
+            }
+          })
+        ]
+      );
 
       // Start transaction
       let client;
@@ -305,9 +358,9 @@ describe('BLOCKER #1: Transaction-Level Idempotency', () => {
         await client.query(
           `INSERT INTO webhook_event_execution_log
            (provider_event_id, webhook_event_id, execution_hash, status)
-           VALUES ($1, 'dummy', $2, 'pending')
+           VALUES ($1, $2, $3, 'pending')
            ON CONFLICT DO NOTHING`,
-          [providerEventId, executionHash]
+          [providerEventId, webhookEventId, executionHash]
         );
 
         // Apply payment
@@ -353,3 +406,4 @@ describe('BLOCKER #1: Transaction-Level Idempotency', () => {
     });
   });
 });
+

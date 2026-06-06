@@ -83,11 +83,14 @@ describe('BLOCKER #3: Transaction Boundary Audit', () => {
     expect(row.rows[0].p_status).toBe('captured');
     expect(row.rows[0].b_payment_status).toBe('paid');
 
-    // STEP 3: Try refund (capture trigger exception)
+    // STEP 3: Try refund (WITHOUT updating booking)
+    // The deferred invariant trigger fires at COMMIT time.
+    // Updating payment.status='refunded' while booking.payment_status='paid'
+    // violates the invariant and must cause a rollback.
     let refundException = null;
     try {
       await db.transaction(async (client) => {
-        console.log('[REFUND] Attempting to update payment status to refunded (trigger should block)');
+        console.log('[REFUND] Attempting to update payment status to refunded (trigger should block at COMMIT)');
         
         const paymentUpdateResult = await client.query(
           `UPDATE payments SET status = 'refunded', refund_id = $1 WHERE razorpay_payment_id = $2 AND status IN ('captured', 'success')`,
@@ -95,12 +98,8 @@ describe('BLOCKER #3: Transaction Boundary Audit', () => {
         );
         console.log('[REFUND] Payment UPDATE result: ' + paymentUpdateResult.rowCount + ' rows');
         
-        console.log('[REFUND] Updating booking to refunded');
-        const bookingUpdateResult = await client.query(
-          `UPDATE bookings SET payment_status = 'refunded' WHERE id = $1`,
-          [bookingId]
-        );
-        console.log('[REFUND] Booking UPDATE result: ' + bookingUpdateResult.rowCount + ' rows');
+        // NOTE: intentionally NOT updating booking.payment_status
+        // The deferred trigger should fire at COMMIT and detect inconsistency
       });
     } catch (err) {
       refundException = err;

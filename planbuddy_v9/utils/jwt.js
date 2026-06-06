@@ -5,7 +5,11 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 
 function getJwtSecret() {
-  return env.JWT_SECRET || env.SECRET || 'dev-secret';
+  const secret = env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET is not configured — refusing to start without a signing key');
+  }
+  return secret;
 }
 
 function getJwtExpiration() {

@@ -39,11 +39,40 @@ describe('BLOCKER 3: Webhook Reordering', () => {
     );
 
     // Create booking (prerequisite)
+    // booking schema varies across migrations; ensure UUID columns get UUID values.
+
+    const tripId = crypto.randomUUID();
     await db.query(
-      `INSERT INTO bookings (id, user_id, status, payment_status, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, NOW(), NOW())
+      `INSERT INTO trips (id, agency_id, title, description, location, price, max_group_size, created_at, updated_at)
+       VALUES ($1, (SELECT id FROM users WHERE id = $2), 'Trip', 'Desc', 'Loc', 1000.00, 10, NOW(), NOW())`,
+      [tripId, userId]
+    );
+
+    // Ensure booking rows never violate NOT NULL constraints regardless of migration shape
+    // (trip_id, agency_id, trip_snapshot, group_size, total_amount, final_amount, travel_date)
+    // Booking INSERT below uses explicit columns.
+
+
+    await db.query(
+      `INSERT INTO bookings
+       (id, user_id, trip_id, agency_id, trip_snapshot, group_size, total_amount, final_amount, travel_date, status, payment_status, created_at, updated_at)
+       VALUES (
+         $1,
+         $2,
+         $3,
+         (SELECT agency_id FROM trips WHERE id = $3),
+         '{}'::jsonb,
+         1,
+         100.00,
+         100.00,
+         '2026-12-01'::date,
+         $4,
+         $5,
+         NOW(),
+         NOW()
+       )
        ON CONFLICT DO NOTHING`,
-      [bookingId, userId, 'pending', 'pending']
+      [bookingId, userId, tripId, 'pending', 'unpaid']
     );
 
     // Insert webhook_events for both payment and refund
@@ -87,8 +116,13 @@ describe('BLOCKER 3: Webhook Reordering', () => {
     expect(refundApplied).toBe(false);
     console.log('✅ A: Refund correctly blocked when payment not captured');
 
-    // STEP 2: Now payment gets captured
+    // STEP 2: Now payment gets captured — update booking status first to satisfy DB invariants
     await db.transaction(async (client) => {
+      await client.query(
+        `UPDATE bookings SET payment_status = 'paid', updated_at = NOW()
+         WHERE id = $1`,
+        [bookingId]
+      );
       await client.query(
         `UPDATE payments SET status = 'captured', updated_at = NOW()
          WHERE razorpay_payment_id = $1 AND status = 'created'`,
@@ -119,12 +153,26 @@ describe('BLOCKER 3: Webhook Reordering', () => {
       [userId, `${userId.substring(0,10)}@test.com`, 'test_hash', 'Test User', 'user']
     );
 
-    // Create booking
+    // Create trip (prerequisite) and booking
+    const tripId = crypto.randomUUID();
     await db.query(
-      `INSERT INTO bookings (id, user_id, status, payment_status, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, NOW(), NOW())
+      `INSERT INTO trips (id, agency_id, title, description, location, price, max_group_size, created_at, updated_at)
+       VALUES ($1, (SELECT id FROM users WHERE id = $2), 'Trip', 'Desc', 'Loc', 1000.00, 10, NOW(), NOW())`,
+      [tripId, userId]
+    );
+
+    await db.query(
+      `INSERT INTO bookings
+       (id, user_id, trip_id, agency_id, trip_snapshot, group_size, total_amount, final_amount, travel_date, status, payment_status, created_at, updated_at)
+       VALUES ($1, $2, $3, (SELECT agency_id FROM trips WHERE id = $3), '{}'::jsonb, 1, 100.00, 100.00, '2026-12-01'::date, $4, $5, NOW(), NOW())
        ON CONFLICT DO NOTHING`,
-      [bookingId, userId, 'pending', 'pending']
+      [bookingId, userId, tripId, 'pending', 'unpaid']
+    );
+
+    // Mark booking as paid before inserting captured payment (production invariant)
+    await db.query(
+      `UPDATE bookings SET payment_status = 'paid', updated_at = NOW() WHERE id = $1`,
+      [bookingId]
     );
 
     // Create payment already captured
@@ -138,6 +186,12 @@ describe('BLOCKER 3: Webhook Reordering', () => {
     let refundApplied = false;
     try {
       await db.transaction(async (client) => {
+        // Update booking to reflect refund before applying payment change (invariant)
+        await client.query(
+          `UPDATE bookings SET payment_status = 'refunded', updated_at = NOW() WHERE id = $1`,
+          [bookingId]
+        );
+
         const result = await client.query(
           `UPDATE payments
            SET status = 'refunded', refund_id = $1, refunded_at = NOW(), updated_at = NOW()
@@ -178,12 +232,26 @@ describe('BLOCKER 3: Webhook Reordering', () => {
       [userId, `${userId.substring(0,10)}@test.com`, 'test_hash', 'Test User', 'user']
     );
 
-    // Create booking
+    // Create trip (prerequisite) and booking
+    const tripId = crypto.randomUUID();
     await db.query(
-      `INSERT INTO bookings (id, user_id, status, payment_status, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, NOW(), NOW())
+      `INSERT INTO trips (id, agency_id, title, description, location, price, max_group_size, created_at, updated_at)
+       VALUES ($1, (SELECT id FROM users WHERE id = $2), 'Trip', 'Desc', 'Loc', 1000.00, 10, NOW(), NOW())`,
+      [tripId, userId]
+    );
+
+    await db.query(
+      `INSERT INTO bookings
+       (id, user_id, trip_id, agency_id, trip_snapshot, group_size, total_amount, final_amount, travel_date, status, payment_status, created_at, updated_at)
+       VALUES ($1, $2, $3, (SELECT agency_id FROM trips WHERE id = $3), '{}'::jsonb, 1, 100.00, 100.00, '2026-12-01'::date, $4, $5, NOW(), NOW())
        ON CONFLICT DO NOTHING`,
-      [bookingId, userId, 'pending', 'pending']
+      [bookingId, userId, tripId, 'pending', 'unpaid']
+    );
+
+    // Mark booking as paid before inserting captured payment (production invariant)
+    await db.query(
+      `UPDATE bookings SET payment_status = 'paid', updated_at = NOW() WHERE id = $1`,
+      [bookingId]
     );
 
     // Create payment captured
@@ -196,6 +264,12 @@ describe('BLOCKER 3: Webhook Reordering', () => {
     // Apply refund 3 times
     for (let i = 0; i < 3; i++) {
       await db.transaction(async (client) => {
+        // Update booking to reflect refund before applying payment change (invariant)
+        await client.query(
+          `UPDATE bookings SET payment_status = 'refunded', updated_at = NOW() WHERE id = $1`,
+          [bookingId]
+        );
+
         await client.query(
           `UPDATE payments
            SET status = 'refunded', refund_id = $1, refunded_at = NOW(), updated_at = NOW()

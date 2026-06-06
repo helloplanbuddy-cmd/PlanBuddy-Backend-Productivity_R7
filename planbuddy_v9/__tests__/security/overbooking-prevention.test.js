@@ -188,6 +188,7 @@ describe('[M-2] Overbooking Prevention via Database Constraint', () => {
 
   describe('Security audit: verify constraint exists', () => {
     test('constraint should be in place in production', async () => {
+      // Check for UNIQUE CONSTRAINT in information_schema
       const constraintCheck = await db.query(
         `SELECT constraint_name FROM information_schema.table_constraints
          WHERE table_name = 'bookings'
@@ -195,7 +196,16 @@ describe('[M-2] Overbooking Prevention via Database Constraint', () => {
            AND constraint_name LIKE '%seat%'`
       );
 
-      expect(constraintCheck.rows.length).toBeGreaterThan(0);
+      // Also check for partial UNIQUE INDEX (production-safe overbooking mechanism)
+      const indexCheck = await db.query(
+        `SELECT indexname FROM pg_indexes
+         WHERE tablename = 'bookings'
+           AND indexdef LIKE '%UNIQUE%'
+           AND indexname LIKE '%seat%'`
+      );
+
+      const total = constraintCheck.rows.length + indexCheck.rows.length;
+      expect(total).toBeGreaterThan(0);
     });
   });
 });

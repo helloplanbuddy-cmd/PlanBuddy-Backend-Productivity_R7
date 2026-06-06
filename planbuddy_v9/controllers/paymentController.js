@@ -199,6 +199,8 @@ exports.verifyPayment = async (req, res, next) => {
     const signaturePayload = `${razorpay_order_id}|${razorpay_payment_id}`;
     RazorpayService.verifySignature(signaturePayload, razorpay_signature);
 
+    // v3.0: processPaymentTransaction manages its own DB connections.
+    // No client parameter needed. Ownership check is now inside Phase 1 transaction.
     const result = await RazorpayService.processPaymentTransaction(
       razorpay_order_id,
       razorpay_payment_id,

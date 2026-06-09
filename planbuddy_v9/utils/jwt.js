@@ -4,6 +4,15 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 
+/**
+ * P1-05 FIX: JWT audience + issuer claims.
+ * Tokens now include `iss` (issuer) and `aud` (audience) so cross-tenant
+ * token reuse is detectable. Defaults are safe but should be overridden
+ * via JWT_AUDIENCE and JWT_ISSUER env vars in production.
+ */
+const JWT_AUDIENCE = env.JWT_AUDIENCE || 'planbuddy-api';
+const JWT_ISSUER   = env.JWT_ISSUER   || 'planbuddy-auth';
+
 function getJwtSecret() {
   const secret = env.JWT_SECRET;
   if (!secret) {
@@ -45,7 +54,11 @@ function parseDurationToSeconds(value) {
 }
 
 function getJwtOptions() {
-  return { expiresIn: getJwtExpiration() };
+  return {
+    expiresIn: getJwtExpiration(),
+    audience:  JWT_AUDIENCE,
+    issuer:    JWT_ISSUER,
+  };
 }
 
 function decodeToken(token) {
@@ -74,7 +87,11 @@ function generateToken(payload) {
 
 function verifyToken(token) {
   if (!token) throw new Error('verifyToken: token missing');
-  return jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
+  return jwt.verify(token, getJwtSecret(), {
+    algorithms: ['HS256'],
+    audience:   JWT_AUDIENCE,
+    issuer:     JWT_ISSUER,
+  });
 }
 
 function getBlacklistCacheKey(jti) {

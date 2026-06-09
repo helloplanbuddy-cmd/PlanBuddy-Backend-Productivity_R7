@@ -123,13 +123,26 @@ async function getDbPoolHealth() {
 
 /**
  * Bypass backpressure for non-API observability endpoints.
+ *
+ * P1-03 FIX: Express strips the mount prefix from req.path. When backpressure
+ * is mounted at app.use(backpressureMiddleware) (root), req.path is the
+ * original path (e.g. /api/v1/health/ready). When mounted at app.use('/api',
+ * backpressure), req.path is the post-mount suffix (e.g. /v1/health/ready).
+ * We check BOTH forms.
  */
 function shouldBypassBackpressure(req) {
-  return (
-    req.path.startsWith('/health') ||
-    req.path.startsWith('/metrics') ||
-    req.path.startsWith('/internal')
-  );
+  const p  = req.path || '';
+  const ou = (req.originalUrl || '').split('?')[0] || '';
+  if (p === '/health' || ou === '/health') return true;
+  if (p === '/health/live' || ou === '/health/live') return true;
+  if (p === '/health/ready' || ou === '/health/ready') return true;
+  if (p === '/health/production' || ou === '/health/production') return true;
+  if (p === '/metrics' || ou === '/metrics') return true;
+  if (p.startsWith('/internal') || ou.startsWith('/internal')) return true;
+  if (p === '/' || ou === '/') return true;
+  // Bypass the webhook path too — backpressure is for end-user traffic.
+  if (p.includes('/payment/webhook') || ou.includes('/payment/webhook')) return true;
+  return false;
 }
 
 /**

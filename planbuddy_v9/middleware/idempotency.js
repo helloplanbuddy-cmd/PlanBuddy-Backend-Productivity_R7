@@ -118,7 +118,7 @@ async function dbSet(key, userId, endpoint, requestHash, responseCode, responseB
     await db.query(
       `INSERT INTO idempotency_keys
          (key, user_id, endpoint, user_id_str, request_hash, response_code, response_body, expires_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, NOW() + INTERVAL '${DB_TTL_HOURS} hours')
+       VALUES ($1, $2, $3, $4, $5, $6, $7, NOW() + ($8 || ' hours')::INTERVAL)
        ON CONFLICT (key) DO UPDATE
          SET response_code = EXCLUDED.response_code,
              response_body = EXCLUDED.response_body`,
@@ -130,6 +130,7 @@ async function dbSet(key, userId, endpoint, requestHash, responseCode, responseB
         requestHash,
         responseCode,
         responseBody,
+        String(DB_TTL_HOURS),
       ]
     );
   } catch (err) {
@@ -359,7 +360,6 @@ function idempotency(req, res, next) {
 //   router.post('/bookings', idempotency.strict, controller.createBooking);
 
 function idempotencyStrict(req, res, next) {
-  console.log(`[TRACE:${req.requestId}] idempotency.strict EXECUTED`);
   const rawKey = req.headers['idempotency-key'];
 
   if (!rawKey || rawKey.trim() === '') {

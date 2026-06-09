@@ -1,28 +1,15 @@
 'use strict';
 
 /**
- * config/db.js — Production-Grade PostgreSQL Pool (v4.0)
+ * config/db.js — Production-Grade PostgreSQL Pool (v4.1)
  *
- * UPGRADES from v3.0:
+ * UPGRADES from v4.0:
+ *  9. Structured Pino logger replaces all console.info/error/warn calls.
+ *
+ * Previous upgrades (v4.0 → v3.0):
  *  8. PM2 cluster-safety guard at startup.
- *     In PM2 cluster mode every worker process creates its own pg Pool, so the
- *     total number of connections PostgreSQL will see is:
- *
- *       DB_POOL_MAX  ×  PM2_INSTANCES
- *
- *     If that exceeds PostgreSQL's max_connections the server will refuse new
- *     connections under load, causing runtime errors and cascading failures.
- *     The constructor now validates this before the pool is created and calls
- *     process.exit(1) with a clear diagnostic message if the values are unsafe.
- *
- * Previous upgrades (v3.0):
- *  1. All config sourced from config/env.js — zero raw process.env access.
- *  2. Pool tuning values are configurable via env vars (DB_POOL_MAX, etc.).
- *  3. Admin-path query helper with per-query statement_timeout override.
- *  4. Pool telemetry: idle/total/waiting counts exported for Prometheus.
- *  5. Structured Pino logger (no more console.error on pool errors).
- *  6. transaction() and transactionRR() accept an optional label for tracing.
- *  7. withAdvisoryLock() helper wraps pg_advisory_lock for lockService.
+ *  1-7. All config sourced from config/env.js, pool tuning, admin queries,
+ *       pool telemetry, structured logger, transaction labels, advisory locks.
  */
 
 const { Pool } = require('pg');
@@ -32,37 +19,6 @@ const MAX_RETRIES = 3;
 const BASE_DELAY  = 50; // ms
 
 // ─── PM2 Cluster Pool-Safety Guard ───────────────────────────────────────────
-//
-// PROBLEM
-//   PM2 cluster mode forks N identical Node.js worker processes.
-//   Each worker independently creates a pg.Pool with DB_POOL_MAX connections.
-//   Total connections PostgreSQL must serve = DB_POOL_MAX × PM2_INSTANCES.
-//
-//   If this exceeds PostgreSQL's max_connections the server rejects new
-//   connections, producing "sorry, too many clients already" errors under load.
-//
-// FORMULA
-//   totalConnections = DB_POOL_MAX × PM2_INSTANCES
-//   maxAllowed       = DB_MAX_CONNECTIONS × 0.8   ← 20 % headroom for:
-//                                                       • superuser/admin connections
-//                                                       • pg_bouncer or other tools
-//                                                       • background autovacuum workers
-//                                                       • replication slots
-//   GUARD: totalConnections ≤ maxAllowed
-//
-// HOW TO FIX when the guard fails
-//   Option A — lower DB_POOL_MAX:
-//     DB_POOL_MAX = floor((DB_MAX_CONNECTIONS × 0.8) / PM2_INSTANCES)
-//   Option B — reduce PM2_INSTANCES in ecosystem.config.js
-//   Option C — raise DB_MAX_CONNECTIONS on the PostgreSQL server
-//              (edit postgresql.conf: max_connections = N, then restart PG)
-//
-// EXAMPLE SAFE VALUES (DB_MAX_CONNECTIONS = 100 → maxAllowed = 80)
-//   PM2_INSTANCES=2  → DB_POOL_MAX ≤ 40
-//   PM2_INSTANCES=4  → DB_POOL_MAX ≤ 20
-//   PM2_INSTANCES=8  → DB_POOL_MAX ≤ 10
-//
-// ──────────────────────────────────────────────────────────────────────────────
 
 function validateClusterPoolSafety() {
   const poolMax    = env.DB_POOL_MAX;
@@ -72,39 +28,29 @@ function validateClusterPoolSafety() {
   const total      = poolMax * instances;
   const maxAllowed = Math.floor(pgMax * 0.8);
 
-  // Always log the computed values so operators can verify sizing at startup.
-  console.info(
+  // Lazy-load logger to avoid circular dependency at module load time
+  const logger = require('../utils/logger');
+
+  logger.info(
     `[db] Pool sizing: DB_POOL_MAX=${poolMax} × PM2_INSTANCES=${instances}` +
     ` = ${total} total connections` +
     ` (PG max_connections=${pgMax}, 80% limit=${maxAllowed})`
   );
 
   if (total > maxAllowed) {
-    // Print a self-contained diagnostic — operators should be able to act on
-    // this message alone without reading source code.
-    console.error('');
-    console.error('[db] FATAL: DB connection pool configuration is unsafe for PM2 cluster mode.');
-    console.error('');
-    console.error(`  DB_POOL_MAX   = ${poolMax}`);
-    console.error(`  PM2_INSTANCES = ${instances}`);
-    console.error(`  Total conns   = ${total}  ← this will be opened against PostgreSQL`);
-    console.error(`  PG max_conns  = ${pgMax}`);
-    console.error(`  80% limit     = ${maxAllowed}  ← must not exceed this`);
-    console.error('');
-    console.error('  HOW TO FIX (choose one):');
-    console.error(`    A) Lower DB_POOL_MAX to ${Math.floor(maxAllowed / instances)} or less`);
-    console.error(`    B) Reduce PM2_INSTANCES in ecosystem.config.js`);
-    console.error(`    C) Raise max_connections in postgresql.conf and restart PostgreSQL`);
-    console.error('');
-    console.error('  If using Supabase, check your plan\'s connection limit:');
-    console.error('    Free: 60  |  Pro: 200  |  Team/Enterprise: higher');
-    console.error('');
+    logger.fatal(
+      `[db] FATAL: DB connection pool configuration is unsafe for PM2 cluster mode. ` +
+      `DB_POOL_MAX=${poolMax} × PM2_INSTANCES=${instances} = ${total} total connections. ` +
+      `PG max_connections=${pgMax}, 80% limit=${maxAllowed}. ` +
+      `HOW TO FIX: A) Lower DB_POOL_MAX to ${Math.floor(maxAllowed / instances)} or less. ` +
+      `B) Reduce PM2_INSTANCES. C) Raise max_connections.`
+    );
     process.exit(1);
   }
 
   // Soft warning: total is safe but above 60 % — flag for ops review.
   if (total > pgMax * 0.6) {
-    console.warn(
+    logger.warn(
       `[db] WARNING: ${total} connections is above 60% of PG max (${pgMax}). ` +
       'Consider reducing DB_POOL_MAX or PM2_INSTANCES before adding more workers.'
     );
@@ -122,24 +68,15 @@ class Database {
     const wantsSsl = /[?&]sslmode=|[?&]ssl=/.test(env.DATABASE_URL);
 
     if (env.IS_PROD && !wantsSsl) {
-      console.error('');
-      console.error('[db] FATAL: Production DATABASE_URL must include SSL.');
-      console.error('  Add sslmode=require or ssl=true to your DATABASE_URL.');
-      console.error('  Example: postgres://user:pass@host:5432/dbname?sslmode=require');
-      console.error('');
+      const logger = require('../utils/logger');
+      logger.fatal('[db] FATAL: Production DATABASE_URL must include SSL. Add sslmode=require to DATABASE_URL.');
       process.exit(1);
     }
 
     // SECURITY FIX: Always validate SSL certificates in production
-    // rejectUnauthorized: false allows MITM attacks — never use in production
-    // In production, all database URLs MUST include SSL.
-    // For development, you can disable SSL if using local database without SSL.
     const sslConfig = wantsSsl
       ? {
-          rejectUnauthorized: env.IS_PROD, // true in prod (validate certs), false in dev (if needed)
-          // For production: if using AWS RDS, Azure Database, or Render,
-          // certificates are typically trusted by default. If custom CA cert needed:
-          // ca: fs.readFileSync('/path/to/ca-cert.pem')
+          rejectUnauthorized: env.IS_PROD,
         }
       : false;
 
@@ -153,7 +90,6 @@ class Database {
       application_name:        'planbuddy-api',
     });
 
-    // Lazy-require to avoid circular: logger → env → (nothing), db → env → (nothing)
     this._pool.on('error', (err) => {
       const logger = require('../utils/logger');
       logger.error({ err }, '[db] Unexpected error on idle pg client');
@@ -188,29 +124,27 @@ class Database {
       client = await this._pool.connect();
       return await client.query(text, params);
     } catch (err) {
-      // Deep logging to expose the real underlying PG cause behind pg-pool AggregateError.
-      console.error('================ DB CONNECT FAILURE ================');
-      console.error('FULL ERROR:', err);
+      const logger = require('../utils/logger');
+      const logPayload = {
+        errCode: err.code,
+        errMessage: err.message,
+        syscall: err.syscall,
+        address: err.address,
+        port: err.port,
+      };
 
       if (err?.errors) {
-        console.error('INNER ERRORS:');
-        for (const inner of err.errors) {
-          console.error({
-            message: inner.message,
-            code: inner.code,
-            errno: inner.errno,
-            syscall: inner.syscall,
-            address: inner.address,
-            port: inner.port,
-            stack: inner.stack,
-          });
-        }
+        logPayload.innerErrors = err.errors.map(inner => ({
+          message: inner.message,
+          code: inner.code,
+          errno: inner.errno,
+          syscall: inner.syscall,
+          address: inner.address,
+          port: inner.port,
+        }));
       }
 
-      // SECURITY FIX: Never log connection credentials or environment details.
-      // The error object itself contains sufficient diagnostic information.
-      console.error('[db] Connection failure — check DATABASE_URL and network connectivity');
-      console.error('====================================================');
+      logger.error(logPayload, '[db] Connection failure — check DATABASE_URL and network connectivity');
 
       throw err;
     } finally {
@@ -220,11 +154,6 @@ class Database {
 
   /**
    * Admin query — overrides statement_timeout for long-running analytics queries.
-   * Prevents global timeout from silently killing dashboard/export queries.
-   *
-   * @param {string} text
-   * @param {Array}  params
-   * @param {number} timeoutMs - per-query timeout (default: 120s for admin)
    */
   async adminQuery(text, params, timeoutMs = 120_000) {
     const client = await this._pool.connect();
@@ -287,14 +216,6 @@ class Database {
   }
 
   // ─── Advisory lock helper ───────────────────────────────────────────────────
-  /**
-   * Acquire a PostgreSQL advisory lock for the duration of `callback`.
-   * Lock is scoped to the client connection and released on exit.
-   *
-   * @param {pg.PoolClient} client  - existing pool client (must be inside a transaction)
-   * @param {number}        lockKey - integer lock key (from lockService.keyToInt)
-   * @param {Function}      callback
-   */
   async withAdvisoryLock(client, lockKey, callback) {
     await client.query('SELECT pg_advisory_xact_lock($1)', [lockKey]);
     return callback(client);

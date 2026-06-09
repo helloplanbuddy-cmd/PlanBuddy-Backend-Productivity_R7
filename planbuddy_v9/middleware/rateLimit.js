@@ -346,10 +346,7 @@ const _globalLimiter = makeLimiter({
   failClosed:   false,
   extraSkip:    isWebhookPath,   // ← FIX-2
 });
-const globalLimiter = (req, res, next) => {
-  console.log(`[TRACE:${req.requestId}] globalLimiter EXECUTED`);
-  return _globalLimiter(req, res, next);
-};
+const globalLimiter = _globalLimiter;
 
 /**
  * Auth limiter — login, register, OTP verification.

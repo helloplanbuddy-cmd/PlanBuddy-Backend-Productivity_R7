@@ -27,12 +27,13 @@
  *  utils/logger.js depends on env.js.
  */
 
-// ── env MUST be first ─────────────────────────────────────────────────────────
 const env = require('./config/env');
 
-const express  = require('express');
-const cors     = require('cors');
-const crypto   = require('crypto');
+const express        = require('express');
+const cors           = require('cors');
+const compression    = require('compression');
+const helmet         = require('helmet');
+const crypto         = require('crypto');
 
 const routes                     = require('./routes');
 const errorHandler               = require('./middleware/errorHandler');
@@ -48,6 +49,12 @@ require('./services/metricsService').validateMetrics();
 const internalIpGuard            = require('./middleware/internalIpGuard');
 const internalRoutes             = require('./routes/internal');
 
+// Start the event-loop lag monitor (P0-02). Unref'd so it does not keep the
+// process alive on its own. The handler exposes a stop() function for tests.
+if (env.NODE_ENV !== 'test') {
+  monitoring.startEventLoopLagMonitor('api', 5_000);
+}
+
 const app = express();
 
 // ─── Trust proxy ──────────────────────────────────────────────────────────────
@@ -62,7 +69,62 @@ const app = express();
 // ALSO REQUIRED: Firewall rules to block direct connections to app port.
 app.set('trust proxy', 1);
 
-// ─── Proxy header validation ──────────────────────────────────────────────────
+// ─── Helmet — standard security headers (P0-03) ────────────────────────
+// Helmet sets Cross-Origin-Embedder-Policy, Cross-Origin-Resource-Policy,
+// Cross-Origin-Opener-Policy, Origin-Agent-Cluster, X-DNS-Prefetch-Control,
+// X-Download-Options, X-Permitted-Cross-Domain-Policies, plus all of the
+// legacy headers we previously set manually. We disable CSP here because the
+// API serves no HTML — a strict CSP is enforced by the manual header below.
+app.use(
+  helmet({
+    contentSecurityPolicy: false, // API serves JSON only; CSP set manually below
+    crossOriginEmbedderPolicy: false,
+  })
+);
+
+// ─── Compression — gzip / brotli for JSON responses (P0-01) ──────────────
+// Skip compression for very small payloads (CPU > bandwidth for <1KB) and
+// for SSE/streaming responses (would buffer them).
+app.use(
+  compression({
+    threshold:        1024,        // bytes
+    level:            6,           // gzip compression level (1-9, 6 is default)
+    filter: (req, res) => {
+      if (req.headers['x-no-compression']) return false;
+      if (req.path === '/metrics') return false; // Prometheus already compressed
+      return compression.filter(req, res);
+    },
+  })
+);
+
+// ─── Request URL / query-string size cap (P0-05) ────────────────────────
+// Node's default HTTP parser allows an 8KB header section and an effectively
+// unbounded query string. Cap at 2KB to mitigate query-string DoS and
+// HTTP request smuggling via oversized URLs.
+app.use((req, res, next) => {
+  const rawQuery = req.url.split('?', 2)[1] || '';
+  if (rawQuery.length > 2048) {
+    return res.status(414).json({
+      success: false,
+      code:    'URI_TOO_LONG',
+      message: 'Query string exceeds 2KB limit.',
+    });
+  }
+  next();
+});
+
+// ─── Per-request socket timeout (P0-06) ─────────────────────────────────
+// server.setTimeout() guards the HTTP server globally, but each request
+// also needs its own socket-level timeout to prevent slow-loris on individual
+// handlers. 30s matches the DB statement_timeout.
+app.use((req, res, next) => {
+  if (req.socket && typeof req.socket.setTimeout === 'function') {
+    req.socket.setTimeout(env.HTTP_REQUEST_TIMEOUT_MS);
+  }
+  next();
+});
+
+// ─── Proxy header validation ──────────────────────────────────────────────
 // Validates X-Forwarded-For headers come from known proxies only.
 // Strips header if source IP is not in KNOWN_PROXY_IPS list.
 const { proxyValidation } = require('./middleware');
@@ -85,6 +147,7 @@ app.use((req, res, next) => {
   res.setHeader('X-XSS-Protection',        '1; mode=block');
   res.setHeader('Referrer-Policy',         'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy',      'geolocation=(), camera=(), microphone=()');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   if (env.IS_PROD) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
@@ -100,52 +163,8 @@ app.use((req, res, next) => {
   next();
 });
 
-// ─── TEMPORARY forensic trace instrumentation (inline, gated) ─────────────
-// Enable with: TEMP_TRACE_ENABLED=1
-// Mounted before routing so we can prove traversal/execution ordering.
-if (process.env.TEMP_TRACE_ENABLED === '1') {
-  app.use((req, res, next) => {
-    req._trace = {
-      id: req.requestId,
-      step: 0,
-      middlewareHits: {},
-    };
-
-    req.traceHit = (name) => {
-      const nextStep = (req._trace.step = (req._trace.step || 0) + 1);
-      req._trace.middlewareHits[name] = (req._trace.middlewareHits[name] || 0) + 1;
-      console.log(
-        `[TRACE:${req._trace.id}] STEP=${nextStep} ${name} (${req._trace.middlewareHits[name]})`
-      );
-    };
-
-    // Single lifecycle observer.
-    res.on('finish', () => {
-      console.log(
-        `[TRACE:${req._trace.id}] RESPONSE_FINISH status=${res.statusCode}`
-      );
-    });
-
-    res.on('close', () => {
-      console.log(`[TRACE:${req._trace.id}] RESPONSE_CLOSE`);
-    });
-
-    // Prove mount traversal/entry.
-    req.traceHit('ENTER app');
-    next();
-  });
-
-  // Router entry tracing (mount traversal proof)
-  app.use('/api/v1', (req, res, next) => {
-    req.traceHit('ENTER /api/v1');
-    next();
-  });
-
-  app.use('/api', (req, res, next) => {
-    req.traceHit('ENTER /api');
-    next();
-  });
-}
+// NOTE: Forensic trace instrumentation removed in remediation v2.0.
+// Use OpenTelemetry or AsyncLocalStorage-based tracing for production diagnostics.
 
 // ─── Trace ID (must come after requestId so it can inherit it) ────────────────
 app.use(traceIdMiddleware);
@@ -213,10 +232,11 @@ app.get('/metrics', async (req, res) => {
 });
 
 const healthController = require('./controllers/healthController');
-app.get('/health/live', healthController.live);
-app.get('/health/ready', healthController.ready);
-app.get('/health', healthController.readiness);
+app.get('/health/live',     healthController.live);
+app.get('/health/ready',    healthController.ready);
+app.get('/health',          healthController.readiness);
 app.get('/health/production', healthController.production);
+app.get('/health/detailed', healthController.detailed);
 
 // ─── Structured Pino request logging ─────────────────────────────────────────
 app.use((req, res, next) => {
@@ -263,11 +283,6 @@ app.get('/', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
-
-// ─── Health checks (unversioned, not rate-limited, not load-shed) ─────────────
-app.get('/health',       healthController.readiness);
-app.get('/health/live',  healthController.live);
-app.get('/health/ready', healthController.ready);
 
 // ─── 404 handler ─────────────────────────────────────────────────────────────
 app.use((req, res) => {

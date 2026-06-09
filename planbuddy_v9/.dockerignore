@@ -1,7 +1,8 @@
-# ──────────────────────────────────────────────────────────────
-# PlanBuddy Backend — Docker Build Exclusions
+# ──────────────────────────────────────────────────────────────────────
+# PlanBuddy Backend — Docker Build Exclusions (v1.1)
 # Prevents secrets, tests, and attack tools from shipping to production.
-# ──────────────────────────────────────────────────────────────
+# P3-05 FIX: now also excludes tmp_*.sql and fixed_*.sql.
+# ──────────────────────────────────────────────────────────────────────
 
 # Secrets & Environment
 .env
@@ -21,6 +22,8 @@ jest.config.js
 # Debug / Temporary Scripts
 tmp_*.js
 tmp_*.txt
+tmp_*.sql
+fixed_*.sql
 verify-server.js
 VERIFY-BACKEND.JS
 SETUP.JS
@@ -42,3 +45,15 @@ node_modules/
 .git/
 .gitignore
 .github/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local diagnostic artefacts
+diagnostics/
+load-test*.js
+load-test-results*.json

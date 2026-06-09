@@ -44,7 +44,7 @@ const bookingController = require('../controllers/bookingController');
 const paymentController = require('../controllers/paymentController');
 const authRoutes = require('./auth');
 const { authenticate, requireRole } = require('../middleware');
-const { webhookLimiter } = require('../middleware/rateLimit');
+const { webhookLimiter, adminLimiter } = require('../middleware/rateLimit');
 const idempotency = require('../middleware/idempotency');
 const {
   validate,

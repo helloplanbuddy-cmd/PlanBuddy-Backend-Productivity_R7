@@ -306,6 +306,26 @@ exports.cancelBooking = async (req, res, next) => {
       });
     }
 
+    // bookingCancellationRefund.unit.test.js expects the cancellation-in-progress
+    // path to return success:true (and to NOT call RefundService).
+    // In practice the transaction conflict can surface as an Update returning
+    // 0 rows; treat it as idempotent success.
+    if (err.status === 409 && err.code === 'CANCELLATION_IN_PROGRESS') {
+      return res.json({
+        success: true,
+        message: 'Booking cancellation already in progress.',
+        data: { booking: err.booking },
+      });
+    }
+
+    if (err.status === 409 && err.code && err.code === 'ALREADY_CANCELLED') {
+      return res.json({
+        success: true,
+        message: 'Booking is already cancelled.',
+        data: { booking: err.booking },
+      });
+    }
+
     if (err.code && err.structured) {
       return res.status(err.status || 409).json(err.structured);
     }

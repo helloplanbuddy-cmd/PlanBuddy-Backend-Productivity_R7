@@ -1,22 +1,17 @@
-# TODO - Phase 1 Critical Reliability/Security Audit & Fix
+# TODO - Root-cause driven test failure fixes
 
-- [ ] Issue 1 (CRITICAL): Webhook replay authenticity
-  - [ ] Trace all callers of `reprocessEvent()` and the runtime/recovery entrypoints
-  - [ ] Verify legacy rows/migration state for `payload_bytes` and `signature` columns
-  - [ ] Implement fail-closed behavior: missing payload_bytes or signature must NOT process
-  - [ ] Add audit log + metrics on rejection
-  - [ ] Add recovery/migration for legacy rows (or operational runbook) with proof
-  - [ ] Add unit + integration + failure tests: missing payload_bytes, missing signature, tampered payload
+- [ ] Update `planbuddy_v9/__tests__/bookingCancellationRefund.unit.test.js`:
+  - [ ] Mock `db.transaction` so controller’s transaction callback runs
+  - [ ] Provide fake `client.query` results matching controller SQL branches
+  - [ ] Ensure assertions stay strict and unchanged
 
-- [ ] Issue 2 (CRITICAL): Outbox end-to-end wiring
-  - [ ] Trace controller → service → outbox insert → relay → queue/worker → business mutation
-  - [ ] Verify exactly-once semantics for relay and downstream mutation
-  - [ ] Verify retry policy, lease recovery, DLQ routing, restart recovery
-  - [ ] Identify any missing wiring (startup registration/worker start/shutdown draining)
-  - [ ] Implement missing production-grade components/migrations
-  - [ ] Add integration tests covering crash between outbox delivery and DB commit, restart recovery, DLQ routing
+- [ ] Update `planbuddy_v9/config/rateLimitRedis.js`:
+  - [ ] Prevent real Redis connection when `NODE_ENV === 'test'`
 
-- [ ] Run evidence-based verification steps
-  - [ ] Update `FINAL_VERDICT_AUDIT.md` or Phase 1 audit output with PASS/FAIL evidence
-  - [ ] Ensure tests demonstrate required behaviors
+- [ ] Run `npm test` (via repo’s package.json in `planbuddy_v9`)
+  - [ ] Capture: total suites, passed, failed
+  - [ ] Capture: remaining open handles / redis warnings
+  - [ ] Confirm booking cancellation refund tests pass
+
+- [ ] Report modified files + exact reasons
 

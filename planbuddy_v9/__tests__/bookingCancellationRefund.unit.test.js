@@ -4,8 +4,13 @@ const db = require('../config/db');
 const RefundService = require('../services/refundService');
 const EmailService = require('../services/emailService');
 
-jest.mock('../config/db', () => ({ query: jest.fn() }));
-jest.mock('../services/refundService', () => ({ initiateRefund: jest.fn() }));
+jest.mock('../config/db', () => ({
+  query: jest.fn(),
+  transaction: jest.fn(),
+}));
+jest.mock('../services/refundService', () => ({
+  initiateRefund: jest.fn().mockResolvedValue({ razorpayRefundId: 'r1', amount: null, status: 'processed' }),
+}));
 jest.mock('../services/emailService', () => ({ sendBookingCancellation: jest.fn() }));
 
 const bookingController = require('../controllers/bookingController');
@@ -25,10 +30,43 @@ describe('Booking cancellation refund', () => {
       trip_title: 'Test Trip',
     };
 
-    db.query.mockResolvedValueOnce({ rows: [existingBooking] })
-      .mockResolvedValueOnce({ rows: [{ id: bookingId }] })
-      .mockResolvedValueOnce({ rows: [existingBooking] })
-      .mockResolvedValueOnce({ rows: [{ id: 'user-123', email: 'user@test.com', name: 'Test User' }] });
+    // transaction phase1 uses client.query, not db.query
+    const client = {
+      query: jest.fn()
+        .mockResolvedValueOnce({ rows: [existingBooking] }) // SELECT ... FOR UPDATE
+        .mockResolvedValueOnce({ rows: [{ id: bookingId }] }) // UPDATE ... RETURNING
+        .mockResolvedValueOnce({ rows: [existingBooking] }), // SELECT b.*, t.title ... (used by RefundService path)
+    };
+
+    db.transaction.mockImplementation(async (cb) => cb(client));
+
+    // non-transaction calls inside controller
+    // Controller does:
+    // 1) bookings SELECT (expects booking row-like shape)
+    // 2) users SELECT
+    db.query
+      .mockResolvedValueOnce({
+        rows: [
+          {
+            id: bookingId,
+            status: 'cancellation_pending',
+            payment_status: 'paid',
+            group_size: null,
+            slot_id: null,
+            total_amount: null,
+            travel_date: null,
+            created_at: null,
+            expires_at: null,
+            trip_snapshot: null,
+            trip_title: 'Test Trip',
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        rows: [{ id: 'user-123', email: 'user@test.com', name: 'Test User' }],
+      });
+
+
 
     const req = {
       params: { bookingId },
@@ -68,9 +106,15 @@ describe('Booking cancellation refund', () => {
       trip_title: 'Test Trip',
     };
 
-    db.query.mockResolvedValueOnce({ rows: [existingBooking] })
-      .mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({ rows: [existingBooking] });
+    // Transaction phase1 uses client.query, not db.query
+    const mockClient = {
+      query: jest.fn()
+        .mockResolvedValueOnce({ rows: [existingBooking] }) // SELECT ... FOR UPDATE
+        .mockResolvedValueOnce({ rows: [] }), // UPDATE ... RETURNING (claim fails)
+    };
+
+    db.transaction.mockImplementation(async (cb) => cb(mockClient));
+
 
     const req = {
       params: { bookingId },

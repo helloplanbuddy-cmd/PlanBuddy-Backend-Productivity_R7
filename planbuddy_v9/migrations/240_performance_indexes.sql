@@ -9,7 +9,13 @@
 -- Rollback: See migrations/rollback/down_240_performance_indexes.sql
 -- ============================================================================
 
-BEGIN;
+-- NOTE:
+-- This migration previously used CREATE INDEX CONCURRENTLY inside a transaction
+-- (it was wrapped in BEGIN/COMMIT). PostgreSQL forbids CONCURRENTLY in a
+-- transaction block.
+--
+-- Production-safe fix: remove the transaction wrapper so each CREATE INDEX
+-- executes as its own standalone statement.
 
 -- users.email — used on login, registration, forgot-password
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_users_email
@@ -100,5 +106,3 @@ ANALYZE audit_log;
 ANALYZE webhook_events;
 ANALYZE password_reset_tokens;
 ANALYZE refunds;
-
-COMMIT;

@@ -20,7 +20,7 @@ try {
   // Queue not available - fallback to sync bcrypt
   bcrypt = require('bcryptjs');
 }
-const { generateToken, revokeToken, revokeAllUserTokens, decodeToken } = require('../utils/jwt');
+const { generateToken, revokeToken, revokeAllUserTokens, decodeToken, verifyToken } = require('../utils/jwt');
 const RefreshTokenService  = require('../services/refreshTokenService');
 const AuditService         = require('../services/auditService');
 const db                   = require('../config/db');
@@ -36,7 +36,7 @@ const LOCKOUT_MINUTES   = 15;
 // ─── POST /auth/register ─────────────────────────────────────────────────────
 exports.register = async (req, res, next) => {
   try {
-    const { email, password, name, phone, role = 'user' } = req.body;
+    const { email, password, name, phone } = req.body;
 
     if (!email || !password || !name) {
       return res.status(400).json({ success: false, message: 'name, email, and password are required' });
@@ -44,8 +44,7 @@ exports.register = async (req, res, next) => {
     if (password.length < 8)              return res.status(400).json({ success: false, message: 'Password must be at least 8 characters' });
     if (password.length > MAX_PASSWORD_LEN) return res.status(400).json({ success: false, message: 'Password must be 72 characters or fewer' });
 
-    const allowedRoles    = ['user', 'agency'];
-    const safeRole        = allowedRoles.includes(role) ? role : 'user';
+    const safeRole        = 'user';
     const normalizedEmail = email.toLowerCase().trim();
 
     const existing = await db.query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
@@ -250,11 +249,15 @@ exports.logout = async (req, res, next) => {
 
     const authHeader = req.headers.authorization;
     if (authHeader && authHeader.startsWith('Bearer ')) {
-      const decoded = decodeToken(authHeader.slice(7));
-      if (decoded?.jti) {
-        await revokeToken(decoded.jti, decoded.sub || decoded.id || req.user?.id, db, redis, {
-          expiresAt: decoded.exp ? new Date(decoded.exp * 1000) : undefined,
-        });
+      try {
+        const decoded = verifyToken(authHeader.slice(7));
+        if (decoded?.jti) {
+          await revokeToken(decoded.jti, decoded.sub || decoded.id || null, db, redis, {
+            expiresAt: decoded.exp ? new Date(decoded.exp * 1000) : undefined,
+          });
+        }
+      } catch (verifyErr) {
+        logger.warn({ requestId: req.requestId, err: verifyErr.message }, '[auth] logout: invalid access token ignored');
       }
     }
 

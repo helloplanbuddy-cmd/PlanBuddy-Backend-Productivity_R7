@@ -44,7 +44,12 @@ const bookingController = require('../controllers/bookingController');
 const paymentController = require('../controllers/paymentController');
 const authRoutes = require('./auth');
 const { authenticate, requireRole } = require('../middleware');
-const { webhookLimiter, adminLimiter } = require('../middleware/rateLimit');
+const {
+  webhookLimiter,
+  bookingLimiter,
+  verifyPaymentLimiter,
+  adminLimiter,
+} = require('../middleware/rateLimit');
 const idempotency = require('../middleware/idempotency');
 const {
   validate,
@@ -83,6 +88,7 @@ router.get(
 router.post(
   '/bookings/:bookingId/cancel',
   authenticate,
+  bookingLimiter,
   validateAll({ params: RouteBookingIdSchema, body: CancelBookingSchema }),
     // idempotency.strict must appear on the same logical route block for audit regex.
   // Audit expects: /cancel.*idempotency.strict/ within the same route block.
@@ -98,6 +104,7 @@ router.post(
 router.get(
   '/admin/bookings',
   authenticate,
+  adminLimiter,
   requireRole('admin'),
   validateAll({ query: AdminBookingsSchema }),
   bookingController.getAllBookings
@@ -113,7 +120,7 @@ router.post('/payment/create-order', authenticate, validate(CreateOrderSchema), 
 
 // POST /payment/verify — verify payment capture
 // ✅ IDEMPOTENCY ENFORCEMENT: Idempotency-Key header REQUIRED
-router.post('/payment/verify', authenticate, validate(VerifyPaymentSchema), idempotency.strict, paymentController.verifyPayment);
+router.post('/payment/verify', authenticate, verifyPaymentLimiter, validate(VerifyPaymentSchema), idempotency.strict, paymentController.verifyPayment);
 
 // GET /payment/status/:paymentId — view payment status
 router.get(
@@ -125,7 +132,7 @@ router.get(
 
 // POST /admin/payments/:paymentId/reconcile — manual reconciliation (admin only)
 // ✅ IDEMPOTENCY ENFORCEMENT: Idempotency-Key header REQUIRED
-router.post('/admin/payments/:paymentId/reconcile', authenticate, requireRole('admin'), validateAll({ params: RoutePaymentIdSchema }), idempotency.strict, paymentController.manualReconcile);
+router.post('/admin/payments/:paymentId/reconcile', authenticate, adminLimiter, requireRole('admin'), validateAll({ params: RoutePaymentIdSchema }), idempotency.strict, paymentController.manualReconcile);
 
 
 // POST /payment/webhook/razorpay — Razorpay webhook ingestion

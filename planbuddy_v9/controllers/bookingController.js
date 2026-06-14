@@ -129,151 +129,187 @@ exports.cancelBooking = async (req, res, next) => {
     const { bookingId } = req.params;
     const { reason } = req.body;
 
-    const bookingCheck = await db.query(
-      `SELECT b.*, t.title AS trip_title
-       FROM bookings b
-       JOIN trips t ON t.id = b.trip_id
-       WHERE b.id = $1`,
-      [bookingId]
-    );
+    // ── PHASE 1: Atomic ownership + eligibility check inside a transaction ──
+    // This prevents the race condition where two concurrent cancel requests both
+    // pass the if-check before either writes cancellation_pending, causing a
+    // double refund. The SELECT ... FOR UPDATE serializes concurrent cancellations.
+    const phaseOneResult = await db.transaction(async (client) => {
+      // Lock the booking row to serialize concurrent cancel attempts
+      const bookingCheck = await client.query(
+        `SELECT b.*, t.title AS trip_title
+         FROM bookings b
+         JOIN trips t ON t.id = b.trip_id
+         WHERE b.id = $1
+         FOR UPDATE`,
+        [bookingId]
+      );
 
-    if (bookingCheck.rows.length === 0) {
-      return res.status(404).json({
-        success: false,
-        code: 'BOOKING_NOT_FOUND',
-        message: 'Booking not found',
-      });
-    }
+      if (bookingCheck.rows.length === 0) {
+        throw Object.assign(new Error('Booking not found'), {
+          code: 'BOOKING_NOT_FOUND', status: 404,
+        });
+      }
 
-    const existing = bookingCheck.rows[0];
+      const existing = bookingCheck.rows[0];
 
-    if (existing.user_id !== req.user.id && req.user.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        code: 'ACCESS_DENIED',
-        message: 'Access denied',
-      });
-    }
+      if (existing.user_id !== req.user.id && req.user.role !== 'admin') {
+        throw Object.assign(new Error('Access denied'), {
+          code: 'ACCESS_DENIED', status: 403,
+        });
+      }
 
-    if (existing.status === 'confirmed' && existing.payment_status === 'paid') {
-      const claimResult = await db.query(
+      // ── State machine: only confirmed+paid bookings can enter cancellation ──
+      // Any other state (cancellation_pending, cancelled, expired, pending) is rejected.
+      if (existing.status === 'cancellation_pending') {
+        throw Object.assign(
+          new Error('Booking cancellation already in progress'),
+          { code: 'CANCELLATION_IN_PROGRESS', status: 409, booking: existing }
+        );
+      }
+
+      if (existing.status === 'cancelled') {
+        throw Object.assign(
+          new Error('Booking is already cancelled'),
+          { code: 'ALREADY_CANCELLED', status: 409, booking: existing }
+        );
+      }
+
+      if (existing.status !== 'confirmed' || existing.payment_status !== 'paid') {
+        // For non-confirmed bookings, delegate to DbService.cancelBooking
+        // (handles pending, expired, failed states)
+        return { phase: 'DELEGATE', existing };
+      }
+
+      // Atomically transition: confirmed → cancellation_pending
+      const claimResult = await client.query(
         `UPDATE bookings
          SET status = 'cancellation_pending',
              updated_at = NOW()
          WHERE id = $1
-           AND status = 'confirmed'           AND payment_status = 'paid'
+           AND status = 'confirmed'
+           AND payment_status = 'paid'
          RETURNING id`,
         [bookingId]
       );
 
       if (claimResult.rows.length === 0) {
-        const current = await db.query(
-          `SELECT b.*, t.title AS trip_title FROM bookings b
-           JOIN trips t ON t.id = b.trip_id WHERE b.id = $1`,
-          [bookingId]
+        // Another concurrent request claimed it between the SELECT and UPDATE.
+        // This is the serialization safety net.
+        throw Object.assign(
+          new Error('Booking cancellation already claimed by concurrent request'),
+          { code: 'CANCELLATION_IN_PROGRESS', status: 409, booking: existing }
         );
-        logger.warn('Refund cancellation already claimed — idempotent return', {
-          requestId: req.requestId,
-          userId: req.user.id,
-          bookingId,
-        });
-        return res.json({
-          success: true,
-          message: 'Booking cancellation already in progress.',
-          data: { booking: current.rows[0] },
-        });
       }
 
-      const RefundService = require('../services/refundService');
-      try {
-        await RefundService.initiateRefund(
-          bookingId,                              // bookingId
-          null,                                   // amount (null = full refund)
-          reason || 'Cancelled by user',          // reason
-          req.user.id                             // requestedBy
-        );
-        const updated = await db.query(
-          `SELECT b.*, t.title AS trip_title FROM bookings b
-           JOIN trips t ON t.id = b.trip_id WHERE b.id = $1`,
-          [bookingId]
-        );
-        const booking = updated.rows[0];
+      return { phase: 'REFUND', existing };
+    }, 'cancel_booking_phase1');
 
+    // ── CANCELLATION_IN_PROGRESS / ALREADY_CANCELLED — idempotent return ──
+    // These are thrown from inside the transaction and caught here.
+    // (If thrown, they are handled by the catch block below.)
+
+    // ── DELEGATE path: non-confirmed booking ──
+    if (phaseOneResult.phase === 'DELEGATE') {
+      const idempotencyKey = req.headers['idempotency-key'];
+      const booking = await DbService.cancelBooking(
+        bookingId,
+        idempotencyKey,
+        reason || 'Cancelled by user',
+        req.user.id
+      );
+
+      try {
         const userResult = await db.query('SELECT id, email, name FROM users WHERE id=$1', [req.user.id]);
         const EmailService = require('../services/emailService');
         await EmailService.sendBookingCancellation(
           booking,
           userResult.rows[0],
-          { title: existing.trip_title },
+          { title: phaseOneResult.existing.trip_title },
           reason || 'Cancelled by user'
         );
-
-        logger.info('Confirmed booking cancelled with refund', {
-          requestId: req.requestId,
-          userId: req.user.id,
-          bookingId,
-        });
-
-        return res.json({
-          success: true,
-          message: 'Booking cancelled and refund initiated. Funds will arrive in 5–7 business days.',
-          data: { booking },
-        });
-      } catch (refundErr) {
-        logger.error('Refund failed during cancellation', {
-          requestId: req.requestId,
-          bookingId,
-          error: refundErr.message,
-        });
-        return res.status(refundErr.status || 502).json({
-          success: false,
-          code: refundErr.code || 'REFUND_FAILED',
-          message: refundErr.message || 'Refund initiation failed. Please contact support.',
-        });
+      } catch (emailErr) {
+        logger.warn('Cancellation email failed (non-fatal)', { bookingId, error: emailErr.message });
       }
+
+      logger.info('Booking cancelled', { requestId: req.requestId, userId: req.user.id, bookingId });
+      return res.json({
+        success: true,
+        message: 'Booking cancelled successfully',
+        data: { booking },
+      });
     }
 
-    const idempotencyKey = req.headers['idempotency-key'];
-
-    const booking = await DbService.cancelBooking(
-      bookingId,
-      idempotencyKey,
-      reason || 'Cancelled by user',
-      req.user.id
-    );
-
+    // ── REFUND path: confirmed+paid booking ──
+    const RefundService = require('../services/refundService');
     try {
+      await RefundService.initiateRefund(
+        bookingId,
+        null,                                   // amount (null = full refund)
+        reason || 'Cancelled by user',
+        req.user.id
+      );
+
+      const updated = await db.query(
+        `SELECT b.*, t.title AS trip_title FROM bookings b
+         JOIN trips t ON t.id = b.trip_id WHERE b.id = $1`,
+        [bookingId]
+      );
+      const booking = updated.rows[0];
+
       const userResult = await db.query('SELECT id, email, name FROM users WHERE id=$1', [req.user.id]);
       const EmailService = require('../services/emailService');
       await EmailService.sendBookingCancellation(
         booking,
         userResult.rows[0],
-        { title: existing.trip_title },
+        { title: phaseOneResult.existing.trip_title },
         reason || 'Cancelled by user'
       );
-    } catch (emailErr) {
-      logger.warn('Cancellation email failed (non-fatal)', {
+
+      logger.info('Confirmed booking cancelled with refund', {
+        requestId: req.requestId,
+        userId: req.user.id,
         bookingId,
-        error: emailErr.message,
+      });
+
+      return res.json({
+        success: true,
+        message: 'Booking cancelled and refund initiated. Funds will arrive in 5–7 business days.',
+        data: { booking },
+      });
+    } catch (refundErr) {
+      logger.error('Refund failed during cancellation', {
+        requestId: req.requestId,
+        bookingId,
+        error: refundErr.message,
+      });
+      return res.status(refundErr.status || 502).json({
+        success: false,
+        code: refundErr.code || 'REFUND_FAILED',
+        message: refundErr.message || 'Refund initiation failed. Please contact support.',
+      });
+    }
+  } catch (err) {
+    // Handle structured errors thrown from inside the transaction
+    if (err.status === 409 && err.booking) {
+      logger.warn('Cancellation conflict — idempotent return', {
+        requestId: req.requestId,
+        userId: req.user.id,
+        bookingId: req.params.bookingId,
+        code: err.code,
+      });
+      return res.json({
+        success: true,
+        message: err.code === 'CANCELLATION_IN_PROGRESS'
+          ? 'Booking cancellation already in progress.'
+          : 'Booking is already cancelled.',
+        data: { booking: err.booking },
       });
     }
 
-    logger.info('Booking cancelled', {
-      requestId: req.requestId,
-      userId: req.user.id,
-      bookingId,
-    });
-
-    res.json({
-      success: true,
-      message: 'Booking cancelled successfully',
-      data: { booking },
-    });
-  } catch (err) {
     if (err.code && err.structured) {
       return res.status(err.status || 409).json(err.structured);
     }
-    if (err.status === 404 || err.status === 409) {
+    if (err.status === 404 || err.status === 403 || err.status === 409) {
       return res.status(err.status).json({
         success: false,
         code: err.code || 'BOOKING_ERROR',

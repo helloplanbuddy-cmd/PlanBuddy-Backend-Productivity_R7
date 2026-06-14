@@ -70,11 +70,28 @@ function validateSecrets(options = {}) {
     if (!env.RAZORPAY_WEBHOOK_SECRET || env.RAZORPAY_WEBHOOK_SECRET === 'test') {
       errors.push('RAZORPAY_WEBHOOK_SECRET is not configured or set to test value');
     }
+    if (!env.REFRESH_TOKEN_SECRET || env.REFRESH_TOKEN_SECRET === 'test') {
+      errors.push('REFRESH_TOKEN_SECRET is not configured or set to test value');
+    }
+    if (strict && env.REFRESH_TOKEN_SECRET && env.REFRESH_TOKEN_SECRET.length < MIN_JWT_SECRET_LENGTH) {
+      errors.push(`REFRESH_TOKEN_SECRET must be at least ${MIN_JWT_SECRET_LENGTH} characters in production (got ${env.REFRESH_TOKEN_SECRET.length})`);
+    }
   }
 
   // --- REDIS_URL ---
   if (strict && !env.REDIS_URL) {
     errors.push('REDIS_URL is not configured');
+  }
+
+  // --- JWT_AUDIENCE (P1-FIX-001) ---
+  // In production, audience and issuer MUST be explicitly set to prevent cross-tenant token reuse
+  if (strict) {
+    if (!env.JWT_AUDIENCE || env.JWT_AUDIENCE === 'planbuddy-api') {
+      errors.push('JWT_AUDIENCE must be explicitly set in production (not using default "planbuddy-api")');
+    }
+    if (!env.JWT_ISSUER || env.JWT_ISSUER === 'planbuddy-auth') {
+      errors.push('JWT_ISSUER must be explicitly set in production (not using default "planbuddy-auth")');
+    }
   }
 
   // --- CORS_ORIGINS ---
